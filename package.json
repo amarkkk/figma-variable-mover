@@ -1,0 +1,13 @@
+{
+  "name": "figma-variable-mover",
+  "version": "1.0.0",
+  "description": "Move variables between collections while preserving all connections",
+  "devDependencies": {
+    "@figma/plugin-typings": "^1.104.0",
+    "typescript": "^5.3.3"
+  },
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch"
+  }
+}

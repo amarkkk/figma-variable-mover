@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ============================================
+       THEME SYSTEM
+       ============================================ */
+    :root {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f5f5f5;
+      --bg-tertiary: #e5e5e5;
+      --bg-hover: #f0f0f0;
+      --bg-active: #e5e5e5;
+      --text-primary: #000000;
+      --text-secondary: #333333;
+      --text-tertiary: #666666;
+      --text-disabled: #999999;
+      --border-strong: #d4d4d4;
+      --border-medium: #e5e5e5;
+      --border-subtle: #f0f0f0;
+      --accent-primary: #18a0fb;
+      --accent-hover: #0d8ce8;
+      --accent-active: #0b7cd6;
+      --accent-bg: rgba(24, 160, 251, 0.1);
+      --success-bg: #d4edda;
+      --success-text: #155724;
+      --success-border: #c3e6cb;
+      --warning-bg: #fff3cd;
+      --warning-text: #856404;
+      --warning-border: #ffc107;
+      --error-bg: #f8d7da;
+      --error-text: #dc3545;
+      --error-border: #f5c6cb;
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #1e1e1e;
+      --bg-secondary: #2c2c2c;
+      --bg-tertiary: #3c3c3c;
+      --bg-hover: #383838;
+      --bg-active: #444444;
+      --text-primary: #ffffff;
+      --text-secondary: #e5e5e5;
+      --text-tertiary: #b3b3b3;
+      --text-disabled: #7a7a7a;
+      --border-strong: #5a5a5a;
+      --border-medium: #3c3c3c;
+      --border-subtle: #2c2c2c;
+      --accent-primary: #18a0fb;
+      --accent-hover: #3db0ff;
+      --accent-active: #0d8ce8;
+      --accent-bg: rgba(24, 160, 251, 0.15);
+      --success-bg: #1a3d28;
+      --success-text: #4ade80;
+      --success-border: #2d5a3d;
+      --warning-bg: #3d3520;
+      --warning-text: #fbbf24;
+      --warning-border: #5a4d2d;
+      --error-bg: #3d1a1a;
+      --error-text: #f87171;
+      --error-border: #5a2d2d;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 12px;
+      background: var(--bg-primary);
+      color: var(--text-secondary);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ============================================
+       HEADER
+       ============================================ */
+    .header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-medium);
+      background: var(--bg-secondary);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header h1 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent-primary);
+      flex-shrink: 0;
+    }
+
+    .header-controls {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .search-wrapper {
+      flex: 1;
+      max-width: 300px;
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 6px 10px 6px 28px;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      font-size: 11px;
+      background: var(--bg-primary);
+      color: var(--text-secondary);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-disabled);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      color: var(--text-disabled);
+      pointer-events: none;
+    }
+
+    /* ============================================
+       MAIN CONTENT
+       ============================================ */
+    .main {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* ============================================
+       VARIABLE LIST PANEL
+       ============================================ */
+    .variable-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-width: 280px;
+    }
+
+    .variable-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+    }
+
+    /* Progress Bar */
+    .progress-bar-container {
+      display: none;
+      padding: 16px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-medium);
+    }
+
+    .progress-bar-container.visible {
+      display: block;
+    }
+
+    .progress-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .progress-bar {
+      height: 4px;
+      background: var(--bg-tertiary);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--accent-primary);
+      border-radius: 2px;
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+
+    .progress-bar-fill.indeterminate {
+      width: 30%;
+      animation: progress-indeterminate 1.5s ease-in-out infinite;
+    }
+
+    @keyframes progress-indeterminate {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(400%); }
+    }
+
+    /* Collection */
+    .collection {
+      margin-bottom: 4px;
+      border: 1px solid var(--border-medium);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--bg-primary);
+    }
+
+    .collection-header {
+      display: flex;
+      align-items: center;
+      padding: 10px 12px;
+      background: var(--bg-secondary);
+      cursor: pointer;
+      user-select: none;
+      gap: 8px;
+    }
+
+    .collection-header:hover {
+      background: var(--bg-hover);
+    }
+
+    .expand-icon {
+      width: 16px;
+      height: 16px;
+      color: var(--text-tertiary);
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+
+    .collection.collapsed .expand-icon {
+      transform: rotate(-90deg);
+    }
+
+    .collection-checkbox {
+      flex-shrink: 0;
+    }
+
+    .collection-name {
+      font-weight: 600;
+      color: var(--text-primary);
+      flex: 1;
+    }
+
+    .collection-count {
+      font-size: 10px;
+      color: var(--text-tertiary);
+      padding: 2px 8px;
+      background: var(--bg-tertiary);
+      border-radius: 10px;
+    }
+
+    .collection-body {
+      display: block;
+    }
+
+    .collection.collapsed .collection-body {
+      display: none;
+    }
+
+    /* Group */
+    .group {
+      margin: 4px 8px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      background: var(--bg-primary);
+    }
+
+    .group-header {
+      display: flex;
+      align-items: center;
+      padding: 6px 10px;
+      background: var(--bg-secondary);
+      cursor: pointer;
+      user-select: none;
+      gap: 8px;
+    }
+
+    .group-header:hover {
+      background: var(--bg-hover);
+    }
+
+    .group.collapsed .expand-icon {
+      transform: rotate(-90deg);
+    }
+
+    .group-name {
+      font-weight: 500;
+      color: var(--text-secondary);
+      font-size: 11px;
+      flex: 1;
+    }
+
+    .group-count {
+      font-size: 10px;
+      color: var(--text-tertiary);
+    }
+
+    .group-body {
+      display: block;
+    }
+
+    .group.collapsed .group-body {
+      display: none;
+    }
+
+    /* Variable Item */
+    .variable-item {
+      display: flex;
+      align-items: center;
+      padding: 6px 10px 6px 32px;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .variable-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .variable-item.selected {
+      background: var(--accent-bg);
+    }
+
+    .variable-name {
+      flex: 1;
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-family: 'SF Mono', 'Monaco', monospace;
+    }
+
+    .variable-type {
+      font-size: 9px;
+      color: var(--text-tertiary);
+      padding: 2px 4px;
+      background: var(--bg-tertiary);
+      border-radius: 3px;
+      text-transform: uppercase;
+    }
+
+    /* Checkbox styling */
+    input[type="checkbox"] {
+      accent-color: var(--accent-primary);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    /* ============================================
+       PREVIEW PANEL
+       ============================================ */
+    .preview-panel {
+      width: 340px;
+      min-width: 300px;
+      border-left: 1px solid var(--border-medium);
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-secondary);
+    }
+
+    .preview-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-medium);
+      background: var(--bg-primary);
+    }
+
+    .preview-header h2 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+    }
+
+    .destination-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .destination-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .destination-select {
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      font-size: 11px;
+      background: var(--bg-primary);
+      color: var(--text-secondary);
+      width: 100%;
+    }
+
+    .destination-select:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+
+    .preview-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    .preview-placeholder {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-tertiary);
+    }
+
+    .preview-section {
+      margin-bottom: 20px;
+    }
+
+    .preview-section h3 {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .preview-stat {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 11px;
+    }
+
+    .preview-stat-label {
+      color: var(--text-secondary);
+    }
+
+    .preview-stat-value {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .preview-warning {
+      padding: 10px 12px;
+      background: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      border-radius: 4px;
+      margin-bottom: 12px;
+    }
+
+    .preview-warning-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--warning-text);
+      margin-bottom: 4px;
+    }
+
+    .preview-warning-text {
+      font-size: 10px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .preview-list {
+      font-size: 10px;
+      color: var(--text-secondary);
+    }
+
+    .preview-list-item {
+      padding: 4px 0;
+      font-family: 'SF Mono', 'Monaco', monospace;
+    }
+
+    /* Scrollable related variables */
+    .related-variables-box {
+      max-height: 200px;
+      overflow-y: auto;
+      border: 1px solid var(--border-medium);
+      border-radius: 4px;
+      padding: 8px;
+      background: var(--bg-primary);
+    }
+
+    .related-section-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      margin-bottom: 6px;
+      margin-top: 8px;
+    }
+
+    .related-section-label:first-child {
+      margin-top: 0;
+    }
+
+    /* Summary Panel */
+    .summary-success {
+      padding: 12px;
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      border-radius: 6px;
+      margin-bottom: 16px;
+    }
+
+    .summary-success h3 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--success-text);
+      margin-bottom: 4px;
+      border: none;
+      padding: 0;
+    }
+
+    .summary-success p {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .summary-section {
+      margin-bottom: 16px;
+    }
+
+    .summary-section h4 {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .summary-item {
+      font-size: 10px;
+      color: var(--text-secondary);
+      padding: 3px 0;
+    }
+
+    .summary-item code {
+      font-family: 'SF Mono', 'Monaco', monospace;
+      background: var(--bg-tertiary);
+      padding: 1px 4px;
+      border-radius: 2px;
+    }
+
+    .summary-item .arrow {
+      color: var(--text-tertiary);
+    }
+
+    /* ============================================
+       FOOTER
+       ============================================ */
+    .footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border-medium);
+      background: var(--bg-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .footer-stats {
+      font-size: 11px;
+      color: var(--text-tertiary);
+    }
+
+    .footer-stats .count {
+      font-weight: 600;
+      color: var(--accent-primary);
+    }
+
+    .jump-to-selection {
+      font-size: 10px;
+      color: var(--accent-primary);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 3px;
+      margin-left: 8px;
+    }
+
+    .jump-to-selection:hover {
+      background: var(--accent-bg);
+      text-decoration: underline;
+    }
+
+    .jump-to-selection:disabled {
+      display: none;
+    }
+
+    .footer-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: white;
+      border-color: var(--accent-primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-primary);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-hover);
+    }
+
+    /* Icon Button */
+    .icon-button {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      color: var(--text-tertiary);
+    }
+
+    .icon-button:hover {
+      background: var(--bg-hover);
+      color: var(--text-secondary);
+    }
+
+    /* Loading State */
+    .loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      color: var(--text-tertiary);
+      gap: 12px;
+    }
+
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 2px solid var(--border-medium);
+      border-top-color: var(--accent-primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-tertiary);
+    }
+
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+
+    .empty-state-text {
+      font-size: 12px;
+    }
+
+    /* Resize Handle */
+    #resize-corner {
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      cursor: nwse-resize;
+      z-index: 10000;
+      opacity: 0.4;
+      color: var(--text-tertiary);
+    }
+
+    #resize-corner:hover {
+      opacity: 0.8;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-secondary);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 5px;
+      border: 2px solid var(--bg-secondary);
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-tertiary);
+    }
+
+    /* Hidden */
+    .hidden {
+      display: none !important;
+    }
+
+    /* Expand/Collapse All buttons */
+    .list-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-medium);
+    }
+
+    .list-controls-left {
+      display: flex;
+      gap: 8px;
+    }
+
+    .list-controls-right {
+      font-size: 10px;
+      color: var(--text-tertiary);
+    }
+
+    .expand-collapse-btn {
+      font-size: 10px;
+      color: var(--accent-primary);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 3px;
+    }
+
+    .expand-collapse-btn:hover {
+      background: var(--accent-bg);
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Variable Mover</h1>
+    <div class="header-controls">
+      <div class="search-wrapper">
+        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor">
+          <path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"></path>
+        </svg>
+        <input type="text" class="search-input" id="search-input" placeholder="Filter variables...">
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="variable-panel">
+      <div class="progress-bar-container" id="progress-container">
+        <div class="progress-label" id="progress-label">Loading variables...</div>
+        <div class="progress-bar">
+          <div class="progress-bar-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="list-controls" id="list-controls" style="display: none;">
+        <div class="list-controls-left">
+          <button class="expand-collapse-btn" id="expand-all-btn">Expand All</button>
+          <button class="expand-collapse-btn" id="collapse-all-btn">Collapse All</button>
+        </div>
+        <div class="list-controls-right" id="total-count"></div>
+      </div>
+
+      <div class="variable-list" id="variable-list">
+        <div class="loading">
+          <div class="spinner"></div>
+          <span>Loading variables...</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="preview-panel">
+      <div class="preview-header">
+        <h2>Move Preview</h2>
+        <div class="destination-wrapper">
+          <label class="destination-label">Destination Collection</label>
+          <select class="destination-select" id="destination-select" disabled>
+            <option value="">Select destination...</option>
+          </select>
+        </div>
+      </div>
+      <div class="preview-content" id="preview-content">
+        <div class="preview-placeholder">
+          Select variables, choose a destination, then click "Preview" to see the impact
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-left">
+      <button class="icon-button" id="theme-toggle" title="Toggle theme">
+        <svg id="sun-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"></path></svg>
+        <svg id="moon-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" style="display:none;"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"></path></svg>
+      </button>
+      <span class="footer-stats" id="footer-stats"><span class="count">0</span> selected</span>
+      <button class="jump-to-selection" id="jump-to-selection" disabled>Show selected</button>
+    </div>
+    <div class="footer-right">
+      <button class="btn btn-secondary" id="btn-preview" disabled>Preview</button>
+      <button class="btn btn-primary" id="btn-move" disabled>Move Variables</button>
+    </div>
+  </div>
+
+  <!-- Resize Handle -->
+  <svg id="resize-corner" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256">
+    <path d="M213.66,133.66l-80,80a8,8,0,0,1-11.32-11.32l80-80a8,8,0,0,1,11.32,11.32Zm-16-99.32a8,8,0,0,0-11.32,0l-152,152a8,8,0,0,0,11.32,11.32l152-152A8,8,0,0,0,197.66,34.34Z"></path>
+  </svg>
+
+  <script>
+    // ============================================
+    // STATE
+    // ============================================
+    let collections = [];
+    let selectedVariableIds = new Set();
+    let destinationCollectionId = null;
+    let currentTheme = 'light';
+    let searchFilter = '';
+    let lastShiftClickId = null;
+    let previewData = null;
+    let allCollapsed = true; // Start collapsed by default
+
+    // ============================================
+    // UI ELEMENTS
+    // ============================================
+    const variableListEl = document.getElementById('variable-list');
+    const previewContentEl = document.getElementById('preview-content');
+    const footerStatsEl = document.getElementById('footer-stats');
+    const searchInputEl = document.getElementById('search-input');
+    const destinationSelectEl = document.getElementById('destination-select');
+    const btnPreview = document.getElementById('btn-preview');
+    const btnMove = document.getElementById('btn-move');
+    const themeToggle = document.getElementById('theme-toggle');
+    const progressContainer = document.getElementById('progress-container');
+    const progressFill = document.getElementById('progress-fill');
+    const progressLabel = document.getElementById('progress-label');
+    const listControls = document.getElementById('list-controls');
+    const totalCountEl = document.getElementById('total-count');
+    const expandAllBtn = document.getElementById('expand-all-btn');
+    const collapseAllBtn = document.getElementById('collapse-all-btn');
+    const jumpToSelectionBtn = document.getElementById('jump-to-selection');
+
+    // ============================================
+    // EVENT HANDLERS
+    // ============================================
+    searchInputEl.addEventListener('input', (e) => {
+      searchFilter = e.target.value.toLowerCase();
+      renderVariableList();
+    });
+
+    destinationSelectEl.addEventListener('change', (e) => {
+      destinationCollectionId = e.target.value || null;
+      previewData = null; // Reset preview when destination changes
+      updateButtonStates();
+      renderPreviewPlaceholder();
+    });
+
+    btnPreview.addEventListener('click', requestPreview);
+    btnMove.addEventListener('click', executeMove);
+    themeToggle.addEventListener('click', toggleTheme);
+    expandAllBtn.addEventListener('click', expandAll);
+    collapseAllBtn.addEventListener('click', collapseAll);
+    jumpToSelectionBtn.addEventListener('click', jumpToFirstSelected);
+
+    // ============================================
+    // THEME TOGGLE
+    // ============================================
+    function toggleTheme() {
+      currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', currentTheme);
+      document.getElementById('sun-icon').style.display = currentTheme === 'dark' ? 'none' : 'block';
+      document.getElementById('moon-icon').style.display = currentTheme === 'dark' ? 'block' : 'none';
+    }
+
+    // ============================================
+    // PROGRESS INDICATOR
+    // ============================================
+    function showProgress(label, percentage) {
+      progressContainer.classList.add('visible');
+      progressLabel.textContent = label;
+      if (percentage === null) {
+        progressFill.classList.add('indeterminate');
+        progressFill.style.width = '30%';
+      } else {
+        progressFill.classList.remove('indeterminate');
+        progressFill.style.width = percentage + '%';
+      }
+    }
+
+    function hideProgress() {
+      progressContainer.classList.remove('visible');
+    }
+
+    // ============================================
+    // EXPAND/COLLAPSE ALL
+    // ============================================
+    function expandAll() {
+      document.querySelectorAll('.collection.collapsed, .group.collapsed').forEach(el => {
+        el.classList.remove('collapsed');
+      });
+      allCollapsed = false;
+    }
+
+    function collapseAll() {
+      document.querySelectorAll('.collection, .group').forEach(el => {
+        el.classList.add('collapsed');
+      });
+      allCollapsed = true;
+    }
+
+    // ============================================
+    // JUMP TO SELECTION
+    // ============================================
+    function jumpToFirstSelected() {
+      if (selectedVariableIds.size === 0) return;
+
+      // Expand ALL collections and groups that contain selected items
+      let firstEl = null;
+      for (const varId of selectedVariableIds) {
+        const el = document.querySelector('[data-var-id="' + varId + '"]');
+        if (el) {
+          // Expand parent collection and group
+          const collection = el.closest('.collection');
+          const group = el.closest('.group');
+          if (collection) collection.classList.remove('collapsed');
+          if (group) group.classList.remove('collapsed');
+
+          if (!firstEl) firstEl = el;
+        }
+      }
+
+      // Scroll to first selected element
+      if (firstEl) {
+        setTimeout(() => {
+          firstEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          // Flash highlight
+          firstEl.style.outline = '2px solid var(--accent-primary)';
+          setTimeout(() => {
+            firstEl.style.outline = '';
+          }, 1500);
+        }, 100);
+      }
+    }
+
+    // ============================================
+    // BUTTON STATES
+    // ============================================
+    function updateButtonStates() {
+      const hasSelection = selectedVariableIds.size > 0;
+      const hasDestination = !!destinationCollectionId;
+
+      // Check if any selected variables are from the destination collection
+      let destinationHasSelected = false;
+      if (hasDestination) {
+        const destCollection = collections.find(c => c.id === destinationCollectionId);
+        if (destCollection) {
+          for (const v of destCollection.variables) {
+            if (selectedVariableIds.has(v.id)) {
+              destinationHasSelected = true;
+              break;
+            }
+          }
+        }
+      }
+
+      btnPreview.disabled = !hasSelection || !hasDestination || destinationHasSelected;
+      btnMove.disabled = !hasSelection || !hasDestination || !previewData || destinationHasSelected;
+      jumpToSelectionBtn.disabled = !hasSelection;
+
+      // Update footer stats
+      const countSpan = footerStatsEl.querySelector('.count');
+      countSpan.textContent = selectedVariableIds.size;
+
+      if (destinationHasSelected) {
+        footerStatsEl.innerHTML = '<span class="count">' + selectedVariableIds.size + '</span> selected <span style="color: var(--warning-text);">(cannot move to same collection)</span>';
+      } else {
+        footerStatsEl.innerHTML = '<span class="count">' + selectedVariableIds.size + '</span> selected';
+      }
+    }
+
+    // ============================================
+    // RENDER DESTINATION SELECT
+    // ============================================
+    function renderDestinationSelect() {
+      let html = '<option value="">Select destination...</option>';
+      for (const col of collections) {
+        html += '<option value="' + col.id + '">' + escapeHtml(col.name) + ' (' + col.variableCount + ' variables)</option>';
+      }
+      destinationSelectEl.innerHTML = html;
+      destinationSelectEl.disabled = collections.length === 0;
+    }
+
+    // ============================================
+    // RENDER PREVIEW PLACEHOLDER
+    // ============================================
+    function renderPreviewPlaceholder() {
+      if (!previewData) {
+        previewContentEl.innerHTML = '<div class="preview-placeholder">Select variables, choose a destination, then click "Preview" to see the impact</div>';
+      }
+    }
+
+    // ============================================
+    // RENDER VARIABLE LIST
+    // ============================================
+    function renderVariableList() {
+      if (collections.length === 0) {
+        variableListEl.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📦</div><div class="empty-state-text">No variables found in this file</div></div>';
+        listControls.style.display = 'none';
+        return;
+      }
+
+      listControls.style.display = 'flex';
+      let totalVariables = 0;
+      collections.forEach(c => totalVariables += c.variableCount);
+      totalCountEl.textContent = totalVariables + ' variables total';
+
+      let html = '';
+      for (const collection of collections) {
+        // Group variables by path
+        const groups = groupVariables(collection.variables);
+        const visibleGroups = filterGroups(groups);
+
+        if (Object.keys(visibleGroups).length === 0 && searchFilter) continue;
+
+        const collectionSelected = isCollectionFullySelected(collection);
+        const collectionIndeterminate = isCollectionPartiallySelected(collection);
+        const collapsedClass = allCollapsed ? ' collapsed' : '';
+
+        html += '<div class="collection' + collapsedClass + '" data-collection-id="' + collection.id + '">';
+        html += '<div class="collection-header" onclick="toggleCollection(\'' + collection.id + '\')">';
+        html += '<svg class="expand-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80a8,8,0,0,1,11.32-11.32L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"></path></svg>';
+        html += '<input type="checkbox" class="collection-checkbox" onclick="event.stopPropagation(); toggleCollectionSelection(\'' + collection.id + '\')" ' +
+          (collectionSelected ? 'checked' : '') +
+          ' data-indeterminate="' + collectionIndeterminate + '">';
+        html += '<span class="collection-name">' + escapeHtml(collection.name) + '</span>';
+        html += '<span class="collection-count">' + collection.variableCount + ' variables</span>';
+        html += '</div>';
+        html += '<div class="collection-body">';
+
+        // Render groups
+        const sortedPaths = Object.keys(visibleGroups).sort();
+        for (const groupPath of sortedPaths) {
+          const vars = visibleGroups[groupPath];
+          if (vars.length === 0) continue;
+
+          if (groupPath) {
+            const groupSelected = isGroupFullySelected(vars);
+            const groupIndeterminate = isGroupPartiallySelected(vars);
+            const groupId = collection.id + '-' + groupPath.replace(/\//g, '-');
+
+            html += '<div class="group' + collapsedClass + '" data-group-id="' + groupId + '">';
+            html += '<div class="group-header" onclick="toggleGroup(\'' + groupId + '\')">';
+            html += '<svg class="expand-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80a8,8,0,0,1,11.32-11.32L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"></path></svg>';
+            html += '<input type="checkbox" onclick="event.stopPropagation(); toggleGroupSelection(\'' + collection.id + '\', \'' + escapeHtml(groupPath) + '\')" ' +
+              (groupSelected ? 'checked' : '') +
+              ' data-indeterminate="' + groupIndeterminate + '">';
+            html += '<span class="group-name">' + escapeHtml(groupPath) + '</span>';
+            html += '<span class="group-count">' + vars.length + ' variables</span>';
+            html += '</div>';
+            html += '<div class="group-body">';
+          }
+
+          for (const variable of vars) {
+            const isSelected = selectedVariableIds.has(variable.id);
+            const varName = groupPath ? variable.name.replace(groupPath, '') : variable.name;
+
+            html += '<div class="variable-item' + (isSelected ? ' selected' : '') + '" data-var-id="' + variable.id + '" onclick="handleVariableClick(event, \'' + variable.id + '\')">';
+            html += '<input type="checkbox" ' + (isSelected ? 'checked' : '') + ' onclick="event.stopPropagation(); toggleVariableSelection(\'' + variable.id + '\')">';
+            html += '<span class="variable-name">' + escapeHtml(varName) + '</span>';
+            html += '<span class="variable-type">' + getTypeLabel(variable.resolvedType) + '</span>';
+            html += '</div>';
+          }
+
+          if (groupPath) {
+            html += '</div></div>';
+          }
+        }
+
+        html += '</div></div>';
+      }
+
+      variableListEl.innerHTML = html || '<div class="empty-state"><div class="empty-state-text">No variables match your search</div></div>';
+
+      // Set indeterminate state on checkboxes
+      document.querySelectorAll('[data-indeterminate="true"]').forEach(cb => {
+        cb.indeterminate = true;
+      });
+    }
+
+    // ============================================
+    // GROUPING HELPERS
+    // ============================================
+    function groupVariables(variables) {
+      const groups = {};
+      for (const v of variables) {
+        const parts = v.name.split('/');
+        const groupPath = parts.length > 1 ? parts.slice(0, -1).join('/') + '/' : '';
+        if (!groups[groupPath]) groups[groupPath] = [];
+        groups[groupPath].push(v);
+      }
+      return groups;
+    }
+
+    function filterGroups(groups) {
+      if (!searchFilter) return groups;
+
+      const filtered = {};
+      for (const path in groups) {
+        const vars = groups[path].filter(v =>
+          v.name.toLowerCase().includes(searchFilter)
+        );
+        if (vars.length > 0) {
+          filtered[path] = vars;
+        }
+      }
+      return filtered;
+    }
+
+    // ============================================
+    // SELECTION HELPERS
+    // ============================================
+    function isCollectionFullySelected(collection) {
+      return collection.variables.length > 0 && collection.variables.every(v => selectedVariableIds.has(v.id));
+    }
+
+    function isCollectionPartiallySelected(collection) {
+      const selected = collection.variables.filter(v => selectedVariableIds.has(v.id)).length;
+      return selected > 0 && selected < collection.variables.length;
+    }
+
+    function isGroupFullySelected(vars) {
+      return vars.length > 0 && vars.every(v => selectedVariableIds.has(v.id));
+    }
+
+    function isGroupPartiallySelected(vars) {
+      const selected = vars.filter(v => selectedVariableIds.has(v.id)).length;
+      return selected > 0 && selected < vars.length;
+    }
+
+    // ============================================
+    // TOGGLE FUNCTIONS
+    // ============================================
+    window.toggleCollection = function(collectionId) {
+      const el = document.querySelector('[data-collection-id="' + collectionId + '"]');
+      if (el) el.classList.toggle('collapsed');
+    };
+
+    window.toggleGroup = function(groupId) {
+      const el = document.querySelector('[data-group-id="' + groupId + '"]');
+      if (el) el.classList.toggle('collapsed');
+    };
+
+    window.toggleCollectionSelection = function(collectionId) {
+      const collection = collections.find(c => c.id === collectionId);
+      if (!collection) return;
+
+      const allSelected = isCollectionFullySelected(collection);
+      for (const v of collection.variables) {
+        if (allSelected) {
+          selectedVariableIds.delete(v.id);
+        } else {
+          selectedVariableIds.add(v.id);
+        }
+      }
+      previewData = null;
+      updateSelectionVisuals();
+      updateButtonStates();
+      renderPreviewPlaceholder();
+    };
+
+    window.toggleGroupSelection = function(collectionId, groupPath) {
+      const collection = collections.find(c => c.id === collectionId);
+      if (!collection) return;
+
+      const vars = collection.variables.filter(v => {
+        const parts = v.name.split('/');
+        const vPath = parts.length > 1 ? parts.slice(0, -1).join('/') + '/' : '';
+        return vPath === groupPath;
+      });
+
+      const allSelected = isGroupFullySelected(vars);
+      for (const v of vars) {
+        if (allSelected) {
+          selectedVariableIds.delete(v.id);
+        } else {
+          selectedVariableIds.add(v.id);
+        }
+      }
+      previewData = null;
+      updateSelectionVisuals();
+      updateButtonStates();
+      renderPreviewPlaceholder();
+    };
+
+    window.toggleVariableSelection = function(varId) {
+      if (selectedVariableIds.has(varId)) {
+        selectedVariableIds.delete(varId);
+      } else {
+        selectedVariableIds.add(varId);
+      }
+      previewData = null;
+      updateSelectionVisuals();
+      updateButtonStates();
+      renderPreviewPlaceholder();
+    };
+
+    window.handleVariableClick = function(event, varId) {
+      if (event.shiftKey && lastShiftClickId) {
+        // Range selection
+        const allVars = getAllVariableIds();
+        const startIdx = allVars.indexOf(lastShiftClickId);
+        const endIdx = allVars.indexOf(varId);
+        if (startIdx !== -1 && endIdx !== -1) {
+          const min = Math.min(startIdx, endIdx);
+          const max = Math.max(startIdx, endIdx);
+          for (let i = min; i <= max; i++) {
+            selectedVariableIds.add(allVars[i]);
+          }
+        }
+      } else {
+        toggleVariableSelection(varId);
+        lastShiftClickId = varId;
+        return;
+      }
+      lastShiftClickId = varId;
+      previewData = null;
+      updateSelectionVisuals();
+      updateButtonStates();
+      renderPreviewPlaceholder();
+    };
+
+    // ============================================
+    // UPDATE SELECTION VISUALS (without re-rendering)
+    // ============================================
+    function updateSelectionVisuals() {
+      // Update variable items
+      document.querySelectorAll('.variable-item').forEach(el => {
+        const varId = el.dataset.varId;
+        const isSelected = selectedVariableIds.has(varId);
+        const checkbox = el.querySelector('input[type="checkbox"]');
+
+        if (isSelected) {
+          el.classList.add('selected');
+          if (checkbox) checkbox.checked = true;
+        } else {
+          el.classList.remove('selected');
+          if (checkbox) checkbox.checked = false;
+        }
+      });
+
+      // Update collection checkboxes
+      for (const collection of collections) {
+        const collectionEl = document.querySelector('[data-collection-id="' + collection.id + '"]');
+        if (!collectionEl) continue;
+
+        const checkbox = collectionEl.querySelector('.collection-header .collection-checkbox');
+        if (checkbox) {
+          const allSelected = isCollectionFullySelected(collection);
+          const partialSelected = isCollectionPartiallySelected(collection);
+          checkbox.checked = allSelected;
+          checkbox.indeterminate = partialSelected;
+        }
+
+        // Update group checkboxes within this collection
+        const groups = groupVariables(collection.variables);
+        for (const groupPath in groups) {
+          if (!groupPath) continue;
+          const vars = groups[groupPath];
+          const groupId = collection.id + '-' + groupPath.replace(/\//g, '-');
+          const groupEl = document.querySelector('[data-group-id="' + groupId + '"]');
+          if (!groupEl) continue;
+
+          const groupCheckbox = groupEl.querySelector('.group-header input[type="checkbox"]');
+          if (groupCheckbox) {
+            const allSelected = isGroupFullySelected(vars);
+            const partialSelected = isGroupPartiallySelected(vars);
+            groupCheckbox.checked = allSelected;
+            groupCheckbox.indeterminate = partialSelected;
+          }
+        }
+      }
+    }
+
+    function getAllVariableIds() {
+      const ids = [];
+      for (const c of collections) {
+        for (const v of c.variables) {
+          ids.push(v.id);
+        }
+      }
+      return ids;
+    }
+
+    // ============================================
+    // REQUEST PREVIEW
+    // ============================================
+    function requestPreview() {
+      if (selectedVariableIds.size === 0 || !destinationCollectionId) return;
+
+      showProgress('Calculating connections...', null);
+      previewContentEl.innerHTML = '<div class="loading"><div class="spinner"></div><span>Analyzing ' + selectedVariableIds.size + ' variables...</span></div>';
+
+      parent.postMessage({
+        pluginMessage: {
+          type: 'preview-move',
+          selectedVariableIds: Array.from(selectedVariableIds),
+          destinationCollectionId: destinationCollectionId
+        }
+      }, '*');
+    }
+
+    // ============================================
+    // RENDER PREVIEW
+    // ============================================
+    function renderPreview(result) {
+      hideProgress();
+      previewData = result;
+
+      const destCollection = collections.find(c => c.id === destinationCollectionId);
+      const destName = destCollection ? destCollection.name : 'Unknown';
+
+      let html = '';
+
+      html += '<div class="preview-section">';
+      html += '<h3>Summary</h3>';
+      html += '<div class="preview-stat"><span class="preview-stat-label">Variables to move</span><span class="preview-stat-value">' + result.variablesToMove + '</span></div>';
+      html += '<div class="preview-stat"><span class="preview-stat-label">Destination</span><span class="preview-stat-value">' + escapeHtml(destName) + '</span></div>';
+      html += '</div>';
+
+      html += '<div class="preview-section">';
+      html += '<h3>Connections to Rewire</h3>';
+      html += '<div class="preview-stat"><span class="preview-stat-label">Upstream aliases</span><span class="preview-stat-value">' + result.upstreamConnections + '</span></div>';
+      html += '<div class="preview-stat"><span class="preview-stat-label">Downstream aliases</span><span class="preview-stat-value">' + result.downstreamConnections + '</span></div>';
+      html += '<div class="preview-stat"><span class="preview-stat-label">Component bindings</span><span class="preview-stat-value">' + result.componentBindings + '</span></div>';
+      html += '</div>';
+
+      if (result.modeWarning) {
+        html += '<div class="preview-warning">';
+        html += '<div class="preview-warning-title">Mode Name Mismatch</div>';
+        html += '<div class="preview-warning-text">Source: ' + result.modeWarning.sourceModes.join(', ') + '<br>';
+        html += 'Destination: ' + result.modeWarning.destModes.join(', ') + '<br>';
+        html += '(Will map by position)</div>';
+        html += '</div>';
+      }
+
+      if (result.nameConflicts.length > 0) {
+        html += '<div class="preview-warning">';
+        html += '<div class="preview-warning-title">Name Conflicts (will add --imported suffix)</div>';
+        html += '<div class="preview-list">';
+        for (const name of result.nameConflicts) {
+          html += '<div class="preview-list-item">' + escapeHtml(name) + '</div>';
+        }
+        html += '</div></div>';
+      }
+
+      if (result.relatedVariables.upstream.length > 0 || result.relatedVariables.downstream.length > 0) {
+        html += '<div class="preview-section">';
+        html += '<h3>Related Variables (Not Moving)</h3>';
+        html += '<div class="related-variables-box">';
+
+        if (result.relatedVariables.upstream.length > 0) {
+          html += '<div class="related-section-label">Feeds into moved variables (' + result.relatedVariables.upstream.length + ')</div>';
+          for (const v of result.relatedVariables.upstream) {
+            html += '<div class="preview-list-item">' + escapeHtml(v.name) + '</div>';
+          }
+        }
+
+        if (result.relatedVariables.downstream.length > 0) {
+          html += '<div class="related-section-label">Fed by moved variables (' + result.relatedVariables.downstream.length + ')</div>';
+          for (const v of result.relatedVariables.downstream) {
+            html += '<div class="preview-list-item">' + escapeHtml(v.name) + '</div>';
+          }
+        }
+
+        html += '</div></div>';
+      }
+
+      previewContentEl.innerHTML = html;
+      updateButtonStates();
+    }
+
+    // ============================================
+    // EXECUTE MOVE
+    // ============================================
+    function executeMove() {
+      if (selectedVariableIds.size === 0 || !destinationCollectionId || !previewData) return;
+
+      btnMove.disabled = true;
+      btnMove.textContent = 'Moving...';
+      showProgress('Moving variables...', null);
+
+      parent.postMessage({
+        pluginMessage: {
+          type: 'execute-move',
+          selectedVariableIds: Array.from(selectedVariableIds),
+          destinationCollectionId: destinationCollectionId
+        }
+      }, '*');
+    }
+
+    // ============================================
+    // RENDER SUMMARY
+    // ============================================
+    function renderSummary(result) {
+      hideProgress();
+      const destCollection = collections.find(c => c.id === destinationCollectionId);
+      const destName = destCollection ? destCollection.name : 'Unknown';
+
+      let html = '';
+
+      if (result.success) {
+        html += '<div class="summary-success">';
+        html += '<h3>Move Complete</h3>';
+        html += '<p>Moved ' + result.moved.length + ' variables to "' + escapeHtml(destName) + '"</p>';
+        html += '</div>';
+      }
+
+      if (result.moved.length > 0) {
+        html += '<div class="summary-section">';
+        html += '<h4>Created</h4>';
+        for (const item of result.moved.slice(0, 10)) {
+          if (item.oldName !== item.newName) {
+            html += '<div class="summary-item"><code>' + escapeHtml(item.oldName) + '</code> <span class="arrow">→</span> <code>' + escapeHtml(item.newName) + '</code></div>';
+          } else {
+            html += '<div class="summary-item"><code>' + escapeHtml(item.newName) + '</code></div>';
+          }
+        }
+        if (result.moved.length > 10) {
+          html += '<div class="summary-item">... and ' + (result.moved.length - 10) + ' more</div>';
+        }
+        html += '</div>';
+      }
+
+      html += '<div class="summary-section">';
+      html += '<h4>Rewired</h4>';
+      html += '<div class="summary-item">' + result.upstreamRewired + ' upstream alias references</div>';
+      html += '<div class="summary-item">' + result.downstreamRewired + ' downstream alias references</div>';
+      html += '<div class="summary-item">' + result.bindingsUpdated + ' component bindings across ' + result.nodesAffected + ' nodes</div>';
+      html += '</div>';
+
+      html += '<div class="summary-section">';
+      html += '<h4>Deleted</h4>';
+      html += '<div class="summary-item">' + result.deleted + ' original variables</div>';
+      html += '</div>';
+
+      if (result.relatedVariables.upstream.length > 0 || result.relatedVariables.downstream.length > 0) {
+        html += '<div class="summary-section">';
+        html += '<h4>Related Variables (Not Moved)</h4>';
+        html += '<div class="related-variables-box">';
+
+        for (const v of result.relatedVariables.upstream) {
+          html += '<div class="summary-item"><code>' + escapeHtml(v.name) + '</code> (feeds into ' + v.feedsInto + ' moved var' + (v.feedsInto > 1 ? 's' : '') + ')</div>';
+        }
+
+        for (const v of result.relatedVariables.downstream) {
+          html += '<div class="summary-item"><code>' + escapeHtml(v.name) + '</code> (fed by ' + v.fedBy + ' moved var' + (v.fedBy > 1 ? 's' : '') + ')</div>';
+        }
+
+        html += '</div></div>';
+      }
+
+      if (result.errors.length > 0) {
+        html += '<div class="preview-warning">';
+        html += '<div class="preview-warning-title">Errors</div>';
+        html += '<div class="preview-list">';
+        for (const err of result.errors) {
+          html += '<div class="preview-list-item">' + escapeHtml(err) + '</div>';
+        }
+        html += '</div></div>';
+      }
+
+      previewContentEl.innerHTML = html;
+
+      // Reset state
+      selectedVariableIds.clear();
+      previewData = null;
+
+      // Reload variables
+      showProgress('Refreshing variables...', null);
+      parent.postMessage({ pluginMessage: { type: 'load-variables' } }, '*');
+    }
+
+    // ============================================
+    // UTILITIES
+    // ============================================
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function getTypeLabel(type) {
+      switch (type) {
+        case 'COLOR': return 'Color';
+        case 'FLOAT': return 'Number';
+        case 'STRING': return 'String';
+        case 'BOOLEAN': return 'Boolean';
+        default: return type;
+      }
+    }
+
+    // ============================================
+    // MESSAGE LISTENER
+    // ============================================
+    window.onmessage = (event) => {
+      const msg = event.data.pluginMessage;
+      if (!msg) return;
+
+      if (msg.type === 'variables-loaded') {
+        hideProgress();
+        collections = msg.collections;
+        renderDestinationSelect();
+        renderVariableList();
+        updateButtonStates();
+        btnMove.textContent = 'Move Variables';
+      } else if (msg.type === 'preview-result') {
+        hideProgress();
+        if (msg.error) {
+          previewContentEl.innerHTML = '<div class="preview-placeholder" style="color: var(--error-text);">Error: ' + escapeHtml(msg.error) + '</div>';
+        } else {
+          renderPreview(msg.result);
+        }
+      } else if (msg.type === 'move-result') {
+        btnMove.textContent = 'Move Variables';
+        btnMove.disabled = true;
+
+        if (msg.error) {
+          hideProgress();
+          previewContentEl.innerHTML = '<div class="preview-placeholder" style="color: var(--error-text);">Error: ' + escapeHtml(msg.error) + '</div>';
+        } else {
+          renderSummary(msg.result);
+        }
+      } else if (msg.type === 'error') {
+        hideProgress();
+        previewContentEl.innerHTML = '<div class="preview-placeholder" style="color: var(--error-text);">Error: ' + escapeHtml(msg.message) + '</div>';
+        btnMove.textContent = 'Move Variables';
+        updateButtonStates();
+      } else if (msg.type === 'progress') {
+        showProgress(msg.label, msg.percentage);
+      }
+    };
+
+    // ============================================
+    // RESIZE HANDLE - FIXED
+    // ============================================
+    const corner = document.getElementById('resize-corner');
+    let isResizing = false;
+    let startX, startY, startWidth, startHeight;
+
+    corner.addEventListener('pointerdown', (e) => {
+      isResizing = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      // Get current window size from the body
+      startWidth = document.body.offsetWidth;
+      startHeight = document.body.offsetHeight;
+      corner.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+
+    corner.addEventListener('pointermove', (e) => {
+      if (!isResizing) return;
+
+      const deltaX = e.clientX - startX;
+      const deltaY = e.clientY - startY;
+
+      const newWidth = Math.max(500, startWidth + deltaX);
+      const newHeight = Math.max(400, startHeight + deltaY);
+
+      parent.postMessage({
+        pluginMessage: {
+          type: 'resize',
+          size: { w: newWidth, h: newHeight }
+        }
+      }, '*');
+    });
+
+    corner.addEventListener('pointerup', (e) => {
+      isResizing = false;
+      corner.releasePointerCapture(e.pointerId);
+    });
+
+    // ============================================
+    // INITIALIZATION
+    // ============================================
+    showProgress('Loading variables...', null);
+    parent.postMessage({ pluginMessage: { type: 'load-variables' } }, '*');
+  </script>
+</body>
+</html>
