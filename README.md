@@ -97,5 +97,5 @@ Created by [Mark Andrassy](https://github.com/amarkkk)
 | **Variable Mover** | Move variables between collections preserving aliases |
 | [Variable Remapper](https://github.com/amarkkk/figma-variable-remapper) | Bulk find-and-replace variable bindings |
 | [Variable Import/Export](https://github.com/amarkkk/figma-variable-import-export) | CSV/JSON export for spreadsheet editing + re-import |
-| [Variable Descriptions](https://github.com/amarkkk/figma-variable-descriptions) | Bulk clear/update variable descriptions |
+| [Variable Descriptions](https://github.com/amarkkk/figma-variable-description-manager) | Bulk clear/update variable descriptions |
 | [Variable Network](https://github.com/amarkkk/figma-variable-network) | Visualize token alias chains and component usage |
