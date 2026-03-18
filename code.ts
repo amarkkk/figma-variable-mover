@@ -56,6 +56,10 @@ interface MoveResult {
     downstream: { name: string; fedBy: number }[];
   };
   errors: string[];
+  undoData?: {
+    movedVarIds: string[];
+    originalCollectionId: string;
+  };
 }
 
 // Caches
@@ -306,6 +310,15 @@ async function handlePreviewMove(
     // Count component bindings
     var bindings = await findBoundNodes(varId);
     totalBindings += bindings.length;
+
+    // Throttle progress updates — emit every 10 vars to avoid flooding the message queue
+    if ((i + 1) % 10 === 0 || i + 1 === selectedVariableIds.length) {
+      figma.ui.postMessage({
+        type: 'progress',
+        label: 'Analyzing connections\u2026 (' + (i + 1) + '/' + selectedVariableIds.length + ')',
+        percentage: Math.round((i + 1) / selectedVariableIds.length * 100)
+      });
+    }
   }
 
   // Check mode mismatch
@@ -384,6 +397,7 @@ async function handleExecuteMove(
   var selectedSet = new Set(selectedVariableIds);
   var oldToNewMap: Map<string, Variable> = new Map();
   var affectedNodes = new Set<string>();
+  var movedVarNewIds: string[] = [];
 
   // Get existing variable names in destination
   var existingNames = new Set<string>();
@@ -473,8 +487,10 @@ async function handleExecuteMove(
       }
 
       oldToNewMap.set(oldVarId, newVar);
+      movedVarNewIds.push(newVar.id);
       result.moved.push({ oldName: oldVar.name, newName: newName });
     }
+    figma.ui.postMessage({ type: 'progress', label: 'Creating variables\u2026', percentage: 20 });
 
     // Step 2: Rewire internal references (selected variables pointing to other selected variables)
     oldToNewMap.forEach((newVar, oldVarId) => {
@@ -571,6 +587,8 @@ async function handleExecuteMove(
       }
     }
 
+    figma.ui.postMessage({ type: 'progress', label: 'Rewiring connections\u2026', percentage: 60 });
+
     // Step 5: Rewire component bindings
     for (var i = 0; i < selectedVariableIds.length; i++) {
       var oldVarId = selectedVariableIds[i];
@@ -596,6 +614,7 @@ async function handleExecuteMove(
     }
 
     result.nodesAffected = affectedNodes.size;
+    figma.ui.postMessage({ type: 'progress', label: 'Updating component bindings\u2026', percentage: 80 });
 
     // Step 6: Delete original variables
     for (var i = 0; i < selectedVariableIds.length; i++) {
@@ -611,6 +630,8 @@ async function handleExecuteMove(
       }
     }
 
+    figma.ui.postMessage({ type: 'progress', label: 'Cleaning up\u2026', percentage: 95 });
+
     // Compile related variables for summary
     result.relatedVariables.upstream = Array.from(
       relatedUpstream.entries()
@@ -618,6 +639,12 @@ async function handleExecuteMove(
     result.relatedVariables.downstream = Array.from(
       relatedDownstream.entries()
     ).map(([id, data]) => ({ name: data.name, fedBy: data.fedBy }));
+
+    // Attach undo data so UI can register this in history
+    result.undoData = {
+      movedVarIds: movedVarNewIds,
+      originalCollectionId: sourceCollectionId || '',
+    };
 
     figma.notify(
       "Moved " +
@@ -676,13 +703,18 @@ async function rebindVariable(
 // Message Handler
 // ==============================================
 
-figma.showUI(__html__, { width: 700, height: 600, themeColors: true });
+figma.showUI(__html__, { width: 900, height: 600, themeColors: false });
 
 // Restore previous window size
 figma.clientStorage.getAsync("windowSize").then((size) => {
   if (size) {
     figma.ui.resize(size.w, size.h);
   }
+});
+
+// Restore saved theme
+figma.clientStorage.getAsync("theme").then((theme) => {
+  figma.ui.postMessage({ type: "theme-loaded", theme: theme || "light" });
 });
 
 figma.ui.onmessage = async function (msg: any) {
@@ -703,15 +735,29 @@ figma.ui.onmessage = async function (msg: any) {
           msg.destinationCollectionId
         );
         break;
+      case "undo-move":
+      case "redo-move":
+        // Both operations move variables from their current collection back/forward —
+        // the undoData payload carries the correct target IDs and destination.
+        if (msg.undoData && msg.undoData.movedVarIds && msg.undoData.originalCollectionId) {
+          await handleExecuteMove(
+            msg.undoData.movedVarIds,
+            msg.undoData.originalCollectionId
+          );
+        }
+        break;
       case "resize":
         var minWidth = 500;
         var minHeight = 400;
-        var maxWidth = 1400;
-        var maxHeight = 1000;
+        var maxWidth = 1600;
+        var maxHeight = 1200;
         var width = Math.max(minWidth, Math.min(maxWidth, msg.size.w));
         var height = Math.max(minHeight, Math.min(maxHeight, msg.size.h));
         figma.ui.resize(width, height);
         figma.clientStorage.setAsync("windowSize", { w: width, h: height });
+        break;
+      case "set-theme":
+        figma.clientStorage.setAsync("theme", msg.theme);
         break;
       case "close":
         figma.closePlugin();
