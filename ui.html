@@ -8,7 +8,7 @@
     /* ============================================
        RESET & BASE
        ============================================ */
-    html { font-size: 12px; background: var(--bg-primary); }
+    html { font-size: 12px; background: var(--bg-primary); height: 100%; overflow: hidden; }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     button { font-family: inherit; cursor: pointer; }
     input, select, textarea { font-family: inherit; }
@@ -60,6 +60,7 @@
       --space-dialog:   24px;
       --space-empty:    32px;
       --space-hero:     40px;
+      --column-pad:     20px;
 
       --radius-sm:   2px;
       --radius-md:   3px;
@@ -101,6 +102,9 @@
       --success-bg:     #f0f5f1;
       --success-text:   #3a7d5c;
       --success-border: #c8ddd0;
+      --info-bg:        #eef3f8;
+      --info-text:      #3b6b96;
+      --info-border:    #c0d4e4;
       --warning-bg:     #f8f3e8;
       --warning-text:   #8a6b2e;
       --warning-border: #ddd0b0;
@@ -142,6 +146,9 @@
       --success-bg:     #1a2e24;
       --success-text:   #6abf8a;
       --success-border: #2d4a3d;
+      --info-bg:        #1a2430;
+      --info-text:      #6aaad4;
+      --info-border:    #2d3d50;
       --warning-bg:     #2e2a1e;
       --warning-text:   #d4a83a;
       --warning-border: #4a3d2d;
@@ -187,7 +194,7 @@
        SIDEBAR SECTION
        ============================================ */
     .sidebar-section {
-      padding: 12px 16px;
+      padding: 12px var(--column-pad);
       height: 52px;
       background: var(--bg-secondary);
       border-bottom: 1px solid var(--border-medium);
@@ -209,13 +216,38 @@
        SEARCH ROW
        ============================================ */
     .search-row {
-      padding: 8px 12px;
+      padding: 10px var(--column-pad);
       border-bottom: 1px solid var(--border-subtle);
       background: var(--bg-primary);
       display: flex;
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
+    }
+
+    /* ============================================
+       SELECTION FLOAT (bottom of variable-list)
+       ============================================ */
+    .selection-float {
+      position: sticky;
+      bottom: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px var(--column-pad);
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border-medium);
+      font-size: 11px;
+      transform: translateY(0);
+      opacity: 1;
+      transition: transform var(--transition-base), opacity var(--transition-fast);
+    }
+    .selection-float.hidden {
+      display: flex !important;  /* override global .hidden */
+      transform: translateY(100%);
+      opacity: 0;
+      pointer-events: none;
     }
 
     .search-wrapper {
@@ -312,16 +344,17 @@
        ============================================ */
     .main {
       flex: 1; display: grid;
-      grid-template-columns: var(--col-1, 280px) 1px var(--col-2, 1fr);
+      grid-template-columns: var(--col-1, 1fr) 1px var(--col-2, 1fr) 1px var(--col-3, 1fr);
       overflow: hidden; min-height: 0;
-      position: relative; /* needed for help-overlay absolute positioning */
+      position: relative;
     }
 
     /* Column resize handle (between variable panel and preview) */
     .col-resize-handle {
       width: 1px; padding: 0 4px; margin: 0 -4px;
       cursor: col-resize; background: transparent;
-      position: relative; z-index: 1;
+      position: relative; z-index: 30;
+      touch-action: none; user-select: none;
     }
     .col-resize-handle::before {
       content: ''; position: absolute; top: 0; bottom: 0;
@@ -334,6 +367,11 @@
     .col-resize-handle::after {
       content: ''; position: absolute; top: 0; bottom: 0; left: -4px; right: -4px;
       cursor: col-resize;
+    }
+    body.is-column-resizing,
+    body.is-column-resizing * {
+      cursor: col-resize !important;
+      user-select: none !important;
     }
 
     /* ============================================
@@ -349,15 +387,18 @@
     .variable-list {
       flex: 1;
       overflow-y: auto;
-      padding: var(--space-base);
+      padding: var(--column-pad);
+      scrollbar-width: none;
+      position: relative;
     }
+    .variable-list::-webkit-scrollbar { display: none; }
 
     /* ============================================
        PROGRESS BAR
        ============================================ */
     .progress-bar-container {
       display: none;
-      padding: var(--space-wide);
+      padding: var(--column-pad);
       background: var(--bg-secondary);
       border-bottom: 1px solid var(--border-medium);
       flex-shrink: 0;
@@ -399,7 +440,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: var(--space-base) var(--space-comfy);
+      padding: var(--space-base) var(--column-pad);
       background: var(--bg-secondary);
       border-bottom: 1px solid var(--border-medium);
       flex-shrink: 0;
@@ -430,11 +471,16 @@
     .accordion-header {
       display: flex;
       align-items: center;
-      gap: var(--space-snug);
-      padding: 8px 12px;
+      gap: 6px;
+      padding: 8px 8px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-primary);
       cursor: pointer;
       user-select: none;
       border-bottom: 1px solid var(--border-subtle);
+      border-top-right-radius: var(--radius-lg);
+      border-top-left-radius: var(--radius-lg);
       transition: background var(--transition-fast);
     }
     .accordion-header:hover { background: var(--bg-hover); }
@@ -449,7 +495,7 @@
     }
 
     .accordion-title {
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 600;
       color: var(--text-primary);
       flex: 1;
@@ -459,14 +505,37 @@
       white-space: nowrap;
     }
 
-    /* L2 group titles — lighter weight, same primary color as L1 */
+    .accordion-body > .accordion > .accordion-header {
+      border-bottom: none;
+      border-radius: var(--radius-lg);
+    }
+
+    .accordion-body > .accordion > .accordion-header:hover {
+      border-top-left-radius: var(--radius-sm);
+      border-bottom-left-radius: var(--radius-sm);
+    }
+
+    .accordion-body > .accordion > .accordion-header .accordion-chevron {
+      width: 10px;
+      height: 10px;
+    }
+
+    .accordion-body > .accordion > .accordion-header input[type="checkbox"] {
+      width: 12px;
+      height: 12px;
+    }
+
+    /* L2 group titles match the Variable to CSS nonlinear group header. */
     .accordion-body > .accordion > .accordion-header .accordion-title {
-      font-weight: 500;
-      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-secondary);
     }
 
     .accordion-body {
       overflow: hidden;
+      padding: 0;
       max-height: 4000px;
       opacity: 1;
       transition: max-height var(--transition-slow), opacity var(--transition-base);
@@ -474,6 +543,8 @@
     .accordion.collapsed > .accordion-body {
       max-height: 0;
       opacity: 0;
+      padding-top: 0;
+      padding-bottom: 0;
     }
 
     /* ============================================
@@ -491,26 +562,27 @@
     .variable-row {
       display: flex;
       align-items: center;
-      gap: var(--space-base);
-      padding: 5px 8px;
+      gap: 8px;
+      padding: 2px 4px 2px 6px;
       cursor: pointer;
-      border-bottom: 1px solid var(--border-subtle);
+      border: none;
+      flex-wrap: wrap;
+      font-size: 10px;
       transition: background var(--transition-fast);
-      border-top-left-radius: var(--radius-sm);
-      border-bottom-left-radius: var(--radius-sm);
     }
-    .variable-row:last-child  { border-bottom: none; }
-    .variable-row:hover       { background: var(--bg-hover); }
-    .variable-row.row-selected { background: var(--accent-bg); }
+    .variable-row:hover       { background: var(--bg-hover); border-radius: var(--radius-lg); }
+    .variable-row.row-selected { background: transparent; }
+    .variable-row.row-selected:hover { background: var(--bg-hover); }
 
     .variable-name {
       flex: 1;
-      font-size: 9px;
+      font-size: 10px;
       color: var(--text-primary);
       font-family: var(--font-mono);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      word-break: break-all;
       min-width: 0;
     }
 
@@ -536,24 +608,22 @@
     /* Dim state: no selection in this group — muted border + text */
     .badge.badge--dim {
       color: var(--text-tertiary);
-      border-color: var(--border-medium);
     }
     /* Has selection: show accent color */
     .badge.badge--dim.has-count {
       color: var(--accent-primary);
-      border-color: var(--accent-primary);
     }
 
     .badge-type {
-      padding: 2px 4px;
-      border-radius: var(--radius-sm);
+      padding: 1px 8px;
+      border-radius: 10px;
       font-family: var(--font-mono);
       font-size: 9px;
       font-weight: 400;
-      text-transform: uppercase;
+      text-transform: none;
       background: transparent;
-      color: var(--text-secondary);
-      border: 1px solid var(--border-medium);
+      color: var(--accent-text);
+      border: 1px solid var(--accent-primary);
       flex-shrink: 0;
     }
 
@@ -607,20 +677,96 @@
     @keyframes spin { to { transform: rotate(360deg); } }
 
     /* ============================================
-       PREVIEW PANEL
+       DESTINATION PANEL (column 2)
+       ============================================ */
+    .destination-panel {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .dest-listbox {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--column-pad);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-snug);
+      scrollbar-width: none;
+    }
+    .dest-listbox::-webkit-scrollbar { display: none; }
+
+    .dest-listbox-item {
+      padding: 8px 10px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      transition: border-color var(--transition-fast), background var(--transition-fast);
+      background: var(--bg-primary);
+    }
+    .dest-listbox-item:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-medium);
+    }
+    .dest-listbox-item.selected {
+      border-color: var(--accent-primary);
+      background: var(--accent-bg);
+    }
+    .dest-listbox-item.disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .dest-listbox-item.disabled:hover {
+      background: var(--bg-primary);
+      border-color: var(--border-subtle);
+    }
+
+    .dest-item-name {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .dest-item-modes {
+      font-size: 10px;
+      color: var(--text-tertiary);
+      margin-top: 3px;
+      font-family: var(--font-mono);
+    }
+
+    .dest-mode-status {
+      display: inline-flex;
+      align-items: center;
+      margin-left: 6px;
+      font-family: var(--font-body);
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .dest-mode-status--ok   { color: var(--success-text); }
+    .dest-mode-status--warn { color: var(--warning-text); }
+
+    .dest-item-count {
+      font-size: 9px;
+      font-family: var(--font-mono);
+      background: transparent;
+      padding: 1px 8px;
+      border-radius: 10px;
+      color: var(--accent-text);
+      border: 1px solid var(--accent-primary);
+    }
+
+    /* ============================================
+       PREVIEW PANEL (column 3)
        ============================================ */
     .preview-panel {
       min-width: 200px;
       display: flex;
       flex-direction: column;
-      background: var(--bg-secondary);
       overflow: hidden;
-    }
-
-    .destination-label {
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--text-secondary);
     }
 
     /* ============================================
@@ -697,9 +843,14 @@
        ============================================ */
     .preview-content {
       flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
       overflow-y: auto;
-      padding: var(--space-wide);
+      padding: var(--column-pad);
+      scrollbar-width: none;
     }
+    .preview-content::-webkit-scrollbar { display: none; }
 
     .preview-placeholder {
       text-align: center;
@@ -757,7 +908,9 @@
     .preview-list-item { padding: var(--space-tight) 0; font-family: var(--font-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; }
 
     .related-variables-box {
-      max-height: 200px;
+      flex: 1;
+      min-height: 0;
+      max-height: none;
       overflow-y: auto;
       border: 1px solid var(--border-medium);
       border-radius: var(--radius-lg);
@@ -765,11 +918,19 @@
       background: var(--bg-primary);
     }
     .related-section-label {
+      position: sticky;
+      top: calc(var(--space-base) * -1);
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 4px;
       font-size: 10px;
       font-weight: 600;
       color: var(--text-tertiary);
       margin-bottom: var(--space-snug);
       margin-top: var(--space-base);
+      padding: var(--space-tight) 0;
+      background: var(--bg-primary);
     }
     .related-section-label:first-child { margin-top: 0; }
 
@@ -971,6 +1132,15 @@
       text-align: left;
     }
 
+    .tooltip.tooltip--fixed {
+      position: fixed;
+      bottom: auto;
+      left: var(--tooltip-left, 0px);
+      top: var(--tooltip-top, 0px);
+      right: auto;
+      transform: translateX(var(--tooltip-shift, -50%));
+    }
+
     /* Disabled button wrapper — intercepts hover so tooltip shows even when
        pointer-events:none is applied to the disabled button. Toggle the
        tooltip-trigger class on/off with the button's disabled state. */
@@ -1019,6 +1189,8 @@
       position: absolute;
       right: 4px; bottom: 4px;
       cursor: nwse-resize;
+      touch-action: none;
+      user-select: none;
       z-index: 10000;
       opacity: 0.4;
       color: var(--text-tertiary);
@@ -1046,14 +1218,30 @@
        COLUMN ACTION BARS
        ============================================ */
     .col-action-bar {
-      padding: 8px 12px;
+      padding: 8px var(--column-pad);
+      height: 52px;
       border-top: 1px solid var(--border-medium);
       background: var(--bg-secondary);
       display: flex; align-items: center; gap: 6px;
       flex-shrink: 0;
+      position: relative;
+      z-index: 20;
     }
     .col-action-bar-left  { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
     .col-action-bar-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    #col2-action-bar {
+      justify-content: flex-end;
+    }
+
+    #col2-action-bar .col-action-bar-left {
+      flex: 0 0 auto;
+      order: 2;
+    }
+
+    #col2-action-bar .col-action-bar-right {
+      order: 3;
+    }
 
     .show-selected-label {
       display: flex; align-items: center; gap: 4px;
@@ -1070,30 +1258,67 @@
     }
 
     /* ============================================
-       DESTINATION SECTION (col 1, above action bar)
+       PREVIEW CONDITIONS (col 2 action bar)
        ============================================ */
-    .dest-section {
-      padding: 8px 12px;
-      border-top: 1px solid var(--border-subtle);
-      background: var(--bg-primary);
+    .preview-conditions {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .preview-condition {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      color: var(--text-disabled);
+    }
+    .preview-condition.met {
+      color: var(--success-text);
+    }
+    .condition-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--border-medium);
       flex-shrink: 0;
     }
-    .dest-section .destination-label {
-      font-size: 10px;
-      font-family: var(--font-mono);
-      text-transform: uppercase;
-      font-weight: 600;
-      color: var(--text-tertiary);
-      margin-bottom: 6px;
+    .preview-condition.met .condition-dot {
+      background: var(--success-text);
+    }
+    .condition-label {
+      white-space: nowrap;
     }
 
-    /* Destination dropdown opens upward */
-    .dest-section .dropdown {
-      top: auto;
-      bottom: calc(100% + 4px);
+    #col2-action-bar .preview-conditions {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
     }
 
-    /* Last collection: no bottom border — dest-section border-top acts as separator */
+    @media (max-width: 720px) {
+      .accordion-title,
+      .variable-name,
+      .condition-label,
+      .footer-stats {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+        overflow-wrap: anywhere;
+      }
+
+      .accordion-header,
+      .variable-row {
+        align-items: flex-start;
+      }
+
+      .search-row,
+      .footer,
+      .col-action-bar {
+        flex-wrap: wrap;
+      }
+    }
+
+    /* Last collection: no bottom border */
     .variable-list > .accordion:last-child > .accordion-header {
       border-bottom: none;
     }
@@ -1102,12 +1327,26 @@
        PREVIEW CARDS
        ============================================ */
     .preview-card {
+      flex: 0 0 auto;
       margin-bottom: 12px;
       border: 1px solid var(--border-medium);
       border-radius: var(--radius-lg);
       overflow: hidden;
     }
     .preview-card-body { padding: 8px 12px; }
+    #card-related {
+      flex: 1 1 auto;
+      min-height: 160px;
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 0;
+    }
+    #card-related .preview-card-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
     .placeholder-hint {
       font-size: 11px; color: var(--text-disabled); font-style: italic; padding: 4px 0;
     }
@@ -1222,6 +1461,48 @@
     }
 
     /* ============================================
+       STEP NUMBERS (column titles)
+       ============================================ */
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent-primary);
+      font-size: 10px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent-text);
+      margin-right: 6px;
+      flex-shrink: 0;
+    }
+
+    /* ============================================
+       INLINE ALERTS (canonical template pattern)
+       ============================================ */
+    .alert {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border-left: 3px solid;
+      font-size: 11px;
+      line-height: 1.5;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      flex-shrink: 0;
+      margin: 8px var(--column-pad);
+    }
+    .alert-info    { background: var(--info-bg); border-left-color: var(--info-border); color: var(--text-secondary); }
+    .alert-success { background: var(--success-bg); border-left-color: var(--success-border); color: var(--success-text); }
+    .alert-warning { background: var(--warning-bg); border-left-color: var(--warning-border); color: var(--warning-text); }
+    .alert-error   { background: var(--error-bg); border-left-color: var(--error-border); color: var(--error-text); }
+    .alert strong {
+      font-weight: 600;
+    }
+
+    /* ============================================
        HEADER INFO ICON (col 1 sidebar-section)
        ============================================ */
     .header-info-icon {
@@ -1241,66 +1522,24 @@
       font-size: 11px; font-weight: 600; color: var(--text-secondary);
       padding: 8px 12px;
       background: var(--bg-secondary);
-      border-bottom: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-medium);
       display: flex;
       align-items: center;
+      gap: 8px;
     }
-    .card-header-info {
-      display: inline-flex;
-      align-items: center;
-      color: var(--text-tertiary);
-      cursor: default;
-      position: relative;
-      flex-shrink: 0;
-      margin-left: auto;
-      padding-left: 6px;
+    #card-related-header {
+      flex-wrap: wrap;
     }
-    .card-header-info:hover { color: var(--text-secondary); }
-
-    /* ============================================
-       GETTING STARTED GUIDE (col 2 empty state)
-       ============================================ */
-    .getting-started-guide {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 12px 16px;
-      background: var(--bg-secondary);
-      border-bottom: 1px solid var(--border-subtle);
-      flex-shrink: 0;
-    }
-    .guide-step {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-    }
-    .guide-num {
-      width: 18px; height: 18px;
-      border-radius: 50%;
-      border: 1px solid var(--border-medium);
-      background: var(--bg-tertiary);
-      font-size: 9px;
-      font-family: var(--font-mono);
-      font-weight: 700;
-      color: var(--text-tertiary);
-      display: flex; align-items: center; justify-content: center;
-    }
-    .guide-label {
-      font-size: 9px;
-      font-family: var(--font-mono);
-      color: var(--text-tertiary);
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
+    .preview-card-header-title {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .guide-sep {
-      font-size: 10px;
-      color: var(--border-medium);
-      padding-bottom: 14px;
+    #card-related-header .preview-card-header-title {
+      flex: 1 0 100%;
     }
-
     /* ============================================
        PLACEHOLDER SUB-HINT
        ============================================ */
@@ -1334,30 +1573,82 @@
       line-height: 1.4;
     }
     .related-section-label--gap { margin-top: 12px; }
+    .related-search-wrapper {
+      position: relative;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .related-search-input {
+      width: 100%;
+      height: 22px;
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-md);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-size: 10px;
+      padding: 0 8px;
+    }
+    .related-search-input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+    .related-search-input::placeholder { color: var(--text-disabled); }
+    .related-search-counter {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-tertiary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .related-search-nav {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .related-search-nav-btn {
+      width: 22px;
+      height: 22px;
+    }
 
     /* ============================================
-       HELP OVERLAY
+       HELP MODAL
        ============================================ */
-    .help-overlay {
-      position: absolute;
+    .help-backdrop {
+      position: fixed;
       inset: 0;
       z-index: 300;
+      background: rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    [data-theme="dark"] .help-backdrop {
+      background: rgba(0, 0, 0, 0.55);
+    }
+    .help-modal {
+      /* 520px is the floor (the old fixed width); grows proportionally with the
+         plugin window so wider windows get a wider, less-scrolly modal. */
+      width: clamp(520px, 58vw, 900px);
+      max-height: 84vh;
       background: var(--bg-primary);
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
-    .help-overlay-header {
+    .help-modal-header {
       display: flex;
       align-items: center;
       padding: 12px 16px;
-      height: 52px;
       background: var(--bg-secondary);
       border-bottom: 1px solid var(--border-medium);
       flex-shrink: 0;
       gap: 12px;
     }
-    .help-overlay-title {
+    .help-modal-title {
       font-family: var(--font-mono);
       font-size: 12px;
       font-weight: 700;
@@ -1365,14 +1656,16 @@
       color: var(--text-tertiary);
       flex: 1;
     }
-    .help-overlay-body {
+    .help-modal-body {
       flex: 1;
       overflow-y: auto;
       padding: 20px 20px 24px;
       display: flex;
       flex-direction: column;
       gap: 20px;
+      scrollbar-width: none;
     }
+    .help-modal-body::-webkit-scrollbar { display: none; }
     .help-section { display: flex; flex-direction: column; gap: 8px; }
     .help-section-title {
       font-family: var(--font-mono);
@@ -1429,16 +1722,14 @@
     <div class="variable-panel" id="variable-panel">
 
       <div class="sidebar-section">
-        <h2>Select Variables</h2>
-        <span class="header-info-icon tooltip-trigger">
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></svg>
-          <span class="tooltip tooltip-bottom" style="width:220px;white-space:normal;line-height:1.4;text-align:left;left:0;transform:none;">Check the variables you want to relocate. Use search or the accordion groups to find them. Once selected, choose a destination collection below, then click Preview ▶.</span>
-        </span>
+        <h2><span class="step-num">1</span> Select Variables to Move</h2>
+      </div>
+
+      <div class="alert alert-info">
+        <span>Browse or search the list below. Check the variables you want to move.<br><strong>Shift+click</strong> for range selection.</span>
       </div>
 
       <div class="search-row">
-        <button class="btn btn-secondary btn-xs" id="expand-all-btn">Expand all</button>
-        <button class="btn btn-secondary btn-xs" id="collapse-all-btn">Collapse all</button>
         <div class="search-wrapper" style="flex: 1;">
           <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor">
             <path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"></path>
@@ -1459,51 +1750,73 @@
         </div>
       </div>
 
+      <!-- Expand/Collapse controls -->
+      <div class="list-controls">
+        <div class="list-controls-left">
+          <button class="btn btn-secondary btn-xs" id="expand-all-btn">Expand all</button>
+          <button class="btn btn-secondary btn-xs" id="collapse-all-btn">Collapse all</button>
+        </div>
+      </div>
+
       <div class="variable-list" id="variable-list">
+        <!-- Floating selection bar — slides up when items are selected -->
+        <div class="selection-float hidden" id="selection-float">
+          <label class="show-selected-label">
+            <input type="checkbox" id="show-selected-cb">
+            <span id="col1-selected-count">Show selected only (0)</span>
+          </label>
+          <button class="btn btn-secondary btn-xs" id="btn-clear-selection" disabled>Clear</button>
+        </div>
         <div class="loading">
           <div class="spinner"></div>
           <span>Loading variables...</span>
         </div>
       </div>
+    </div>
 
-      <!-- Destination collection selector -->
-      <div class="dest-section">
-        <div class="destination-label">Destination Collection</div>
-        <div style="position: relative;">
-          <button class="select-trigger" id="dest-trigger" disabled aria-haspopup="listbox" aria-expanded="false">
-            <span class="select-value placeholder" id="dest-value">Select destination...</span>
-            <svg class="select-chevron" xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 256 256">
-              <path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"></path>
-            </svg>
-          </button>
-          <div class="dropdown hidden" id="dest-dropdown" role="listbox"></div>
-        </div>
+    <div class="col-resize-handle" id="col-resize-handle-1"></div>
+
+    <!-- Column 2: Destination panel -->
+    <div class="destination-panel" id="destination-panel">
+      <div class="sidebar-section">
+        <h2><span class="step-num">2</span> Set a Destination Collection</h2>
       </div>
 
-      <!-- Column 1 action bar -->
-      <div class="col-action-bar" id="col1-action-bar">
+      <div class="alert alert-warning">
+        <span><strong>Modes must match.</strong><br>If your source has Light and Dark modes, pick a destination with the same modes - unmatched values will not transfer.<br><strong>Name conflicts</strong> are flagged in the preview.</span>
+      </div>
+
+      <div class="dest-listbox" id="dest-listbox" role="listbox" aria-label="Destination collection">
+      </div>
+
+      <!-- Column 2 action bar -->
+      <div class="col-action-bar" id="col2-action-bar">
         <div class="col-action-bar-left">
-          <label class="show-selected-label">
-            <input type="checkbox" id="show-selected-cb">
-            Show selected
-          </label>
-          <span class="selected-count-text" id="col1-selected-count">0 selected</span>
+          <div class="preview-conditions">
+            <div class="preview-condition" id="cond-variables">
+              <span class="condition-dot"></span>
+              <span class="condition-label">Variables selected</span>
+            </div>
+            <div class="preview-condition" id="cond-destination">
+              <span class="condition-dot"></span>
+              <span class="condition-label">Destination selected</span>
+            </div>
+          </div>
         </div>
         <div class="col-action-bar-right">
-          <button class="btn btn-secondary btn-xs" id="btn-clear-selection" disabled>Clear</button>
           <span class="btn-disabled-wrapper tooltip-trigger" id="btn-preview-wrapper">
             <button class="btn btn-primary btn-xs" id="btn-preview" disabled>Preview ▶</button>
-            <span class="tooltip tooltip--warning tooltip-right" id="btn-preview-tooltip">Select variables to preview</span>
+            <span class="tooltip tooltip--warning tooltip--fixed" id="btn-preview-tooltip">Select variables and a destination first</span>
           </span>
         </div>
       </div>
     </div>
 
-    <div class="col-resize-handle" id="col-resize-handle"></div>
+    <div class="col-resize-handle" id="col-resize-handle-2"></div>
 
-    <div class="preview-panel">
+    <div class="preview-panel" id="preview-panel">
       <div class="sidebar-section">
-        <h2>Move Preview</h2>
+        <h2><span class="step-num">3</span> Preflight Review</h2>
       </div>
 
       <div class="progress-bar-container" id="progress-container">
@@ -1515,84 +1828,85 @@
 
       <div class="preview-content" id="preview-content">
 
-        <div id="getting-started-guide" class="getting-started-guide">
-          <div class="guide-step"><span class="guide-num">1</span><span class="guide-label">Select variables</span></div>
-          <div class="guide-sep">→</div>
-          <div class="guide-step"><span class="guide-num">2</span><span class="guide-label">Choose destination</span></div>
-          <div class="guide-sep">→</div>
-          <div class="guide-step"><span class="guide-num">3</span><span class="guide-label">Preview ▶</span></div>
-        </div>
-
         <div class="preview-card" id="card-summary">
-          <div class="preview-card-header">Move Summary
-            <span class="card-header-info tooltip-trigger">
-              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></svg>
-              <span class="tooltip tooltip-bottom" style="width:210px;white-space:normal;line-height:1.4;right:0;left:auto;transform:none;">An overview of what the move affects: variables to relocate, variable-to-variable references updated, and component or layer bindings rewired — all automatically.</span>
-            </span>
-          </div>
+          <div class="preview-card-header">Move Summary</div>
           <div class="preview-card-body" id="card-summary-body">
-            <div class="preview-stat placeholder-stat"><span>Variables to move</span><span>—</span></div>
-            <div class="preview-stat placeholder-stat"><span>Upstream connections</span><span>—</span></div>
-            <div class="preview-stat placeholder-stat"><span>Downstream connections</span><span>—</span></div>
-            <div class="preview-stat placeholder-stat"><span>Component bindings</span><span>—</span></div>
+            <div class="preview-stat placeholder-stat"><span>Variables to move</span><span>-</span></div>
+            <div class="preview-stat placeholder-stat"><span>Upstream connections</span><span>-</span></div>
+            <div class="preview-stat placeholder-stat"><span>Downstream connections</span><span>-</span></div>
+            <div class="preview-stat placeholder-stat"><span>Component bindings</span><span>-</span></div>
           </div>
         </div>
 
         <div class="preview-card" id="card-mode">
-          <div class="preview-card-header">Mode Compatibility
-            <span class="card-header-info tooltip-trigger">
-              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></svg>
-              <span class="tooltip tooltip-bottom" style="width:220px;white-space:normal;line-height:1.4;right:0;left:auto;transform:none;">Collections use modes (e.g. Light/Dark, Brand A/B). If source and destination modes don't match, values for unmatched modes will be lost. Add matching modes to the destination collection in Figma before migrating.</span>
-            </span>
-          </div>
+          <div class="preview-card-header">Mode Compatibility</div>
           <div class="preview-card-body" id="card-mode-body">
-            <div class="placeholder-hint">Mode compatibility check will appear here</div>
+            <div class="placeholder-hint">Appears after running Preview ▶</div>
           </div>
         </div>
 
         <div class="preview-card" id="card-related">
-          <div class="preview-card-header">Related Variables
-            <span class="card-header-info tooltip-trigger">
-              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></svg>
-              <span class="tooltip tooltip-bottom" style="width:220px;white-space:normal;line-height:1.4;right:0;left:auto;transform:none;">Upstream = variables your selection references (feeds into them). Downstream = variables that reference yours (depend on them). After the move, all these connections are automatically re-wired — no manual updates needed.</span>
-            </span>
+          <div class="preview-card-header" id="card-related-header">
+            <span class="preview-card-header-title" id="related-card-title">Related Variables</span>
+            <div class="related-search-wrapper hidden" id="related-search-wrapper">
+              <input type="text" class="related-search-input" id="related-search-input" placeholder="Filter..." aria-label="Filter related variables">
+            </div>
+            <span class="related-search-counter hidden" id="related-search-counter"></span>
+            <div class="related-search-nav hidden" id="related-search-nav">
+              <button class="search-nav-btn related-search-nav-btn" id="related-search-prev-btn" aria-label="Previous related variable match" disabled>
+                <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" fill="currentColor" viewBox="0 0 256 256"><path d="M213.66,165.66a8,8,0,0,1-11.32,0L128,91.31,53.66,165.66a8,8,0,0,1-11.32-11.32l80-80a8,8,0,0,1,11.32,0l80,80A8,8,0,0,1,213.66,165.66Z"/></svg>
+              </button>
+              <button class="search-nav-btn related-search-nav-btn" id="related-search-next-btn" aria-label="Next related variable match" disabled>
+                <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" fill="currentColor" viewBox="0 0 256 256"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80a8,8,0,0,1,11.32-11.32L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>
+              </button>
+            </div>
           </div>
           <div class="preview-card-body" id="card-related-body">
-            <div class="placeholder-hint">Variable connections will appear here</div>
+            <div class="related-variables-box">
+              <div class="related-section-label">Upstream <span class="related-count">-</span></div>
+              <div class="related-hint">Variables your selection references - these feed values into the moved variables.</div>
+              <div class="placeholder-hint">Appears after running Preview ▶</div>
+              <div class="related-section-label related-section-label--gap">Downstream <span class="related-count">-</span></div>
+              <div class="related-hint">Variables that reference yours - these will be auto-rewired to point to the moved variables.</div>
+              <div class="placeholder-hint">Appears after running Preview ▶</div>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Column 2 action bar -->
-      <div class="col-action-bar" id="col2-action-bar">
+      <!-- Column 3 action bar -->
+      <div class="col-action-bar" id="col3-action-bar">
         <div class="col-action-bar-right" style="flex:1; justify-content: flex-end;">
           <span class="btn-disabled-wrapper tooltip-trigger" id="btn-move-wrapper">
-            <button class="btn btn-primary" id="btn-move" disabled>Move Variables</button>
-            <span class="tooltip tooltip--warning tooltip-right" id="btn-move-tooltip">Run Preview ▶ first to enable Move Variables</span>
+            <button class="btn btn-primary" id="btn-move" disabled>Confirm &amp; Move</button>
+            <span class="tooltip tooltip--warning tooltip--fixed" id="btn-move-tooltip">Run Preview ▶ first</span>
           </span>
         </div>
       </div>
     </div>
 
-    <!-- Help overlay — covers .main area, toggled by footer ? button -->
-    <div id="help-overlay" class="help-overlay" style="display:none;">
-      <div class="help-overlay-header">
-        <span class="help-overlay-title">Variable Bridge</span>
-        <button class="icon-btn" id="btn-help-close" aria-label="Close help" style="width:22px;height:22px;">
+  </div>
+
+  <!-- Help/About modal — elevated dialog toggled by footer buttons -->
+  <div id="info-backdrop" class="help-backdrop" style="display:none;">
+    <div class="help-modal" id="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-modal-title" tabindex="-1">
+      <div class="help-modal-header">
+        <span class="help-modal-title" id="info-modal-title">Help</span>
+        <button class="icon-btn" id="btn-info-close" aria-label="Close dialog" style="width:22px;height:22px;">
           <svg width="12" height="12" viewBox="0 0 256 256" fill="currentColor"><path d="M204.24,195.76a6,6,0,1,1-8.48,8.48L128,136.49,60.24,204.24a6,6,0,0,1-8.48-8.48L119.51,128,51.76,60.24a6,6,0,0,1,8.48-8.48L128,119.51l67.76-67.75a6,6,0,0,1,8.48,8.48L136.49,128Z"/></svg>
         </button>
       </div>
-      <div class="help-overlay-body">
+      <div class="help-modal-body" id="help-modal-body">
 
         <section class="help-section">
           <h3 class="help-section-title">What this plugin does</h3>
-          <p class="help-para">Variable Bridge moves Figma variables from one collection to another — something Figma doesn't support natively. It automatically re-wires every downstream reference and component binding so nothing breaks after the move.</p>
+          <p class="help-para">Variable Mover moves Figma variables from one collection to another - something Figma doesn't support natively. It automatically re-wires every downstream reference and component binding so nothing breaks after the move.</p>
         </section>
 
         <section class="help-section">
           <h3 class="help-section-title">Before you start</h3>
           <ul class="help-checklist">
-            <li><strong>Modes must match.</strong> If your source collection has <em>Light</em> and <em>Dark</em> modes, the destination collection should too. Values for unmatched modes will be lost. Add modes in the Figma variable editor first.</li>
+            <li><strong>Modes must match.</strong> If your source collection has <em>Light</em> and <em>Dark</em> modes, the destination collection should too. Values for unmatched modes will not transfer. Add modes in the Figma variable editor first.</li>
             <li><strong>Name conflicts.</strong> If variables with the same names already exist in the destination, they'll appear as conflicts in Move Summary. You'll need to resolve them manually after the move.</li>
             <li><strong>Different collection required.</strong> You can't move variables to the collection they already belong to.</li>
           </ul>
@@ -1601,10 +1915,10 @@
         <section class="help-section">
           <h3 class="help-section-title">How to use it</h3>
           <ol class="help-steps">
-            <li><strong>Select variables</strong> — browse or search the accordion list in the left panel. Check one or more variables to move.</li>
-            <li><strong>Choose a destination</strong> — use the destination dropdown at the bottom of the left panel to pick the target collection.</li>
-            <li><strong>Click Preview ▶</strong> — the right panel analyses modes, counts connections, and lists all affected variables. Review before committing.</li>
-            <li><strong>Click Move Variables</strong> — performs the move and re-wires all connections. The operation is undoable via the Undo button in the footer.</li>
+            <li><strong>Select variables</strong> - browse or search the accordion list in the left panel. Check one or more variables to move.</li>
+            <li><strong>Choose a destination</strong> - pick the target collection from the middle panel. Source collections are greyed out.</li>
+            <li><strong>Click Preview ▶</strong> - the right panel analyses modes, counts connections, and lists all affected variables. Review before committing.</li>
+            <li><strong>Click Confirm &amp; Move</strong> - performs the move and re-wires all connections. The operation is undoable via the Undo button in the footer.</li>
           </ol>
         </section>
 
@@ -1612,15 +1926,15 @@
           <h3 class="help-section-title">Understanding the preview</h3>
           <div class="help-term">
             <div class="help-term-name">Move Summary</div>
-            <div class="help-term-def">The total number of variables being relocated, variable-to-variable references that will be updated (upstream + downstream), and component or layer bindings that point to your variables — all updated automatically.</div>
+            <div class="help-term-def">The total number of variables being relocated, variable-to-variable references that will be updated (upstream + downstream), and component or layer bindings that point to your variables - all updated automatically.</div>
           </div>
           <div class="help-term">
             <div class="help-term-name">Mode Compatibility</div>
-            <div class="help-term-def">A green check means the destination collection has the same mode names as the source — all values will transfer safely. A warning means there are mismatched modes; values for those modes will default to zero or empty after the move. Fix this by adding the missing modes to the destination collection in Figma before migrating.</div>
+            <div class="help-term-def">A green check means the destination collection has the same mode names as the source - all values will transfer safely. A warning means there are mismatched modes; values for unmatched modes will not transfer. Fix this by adding the missing modes to the destination collection in Figma before migrating.</div>
           </div>
           <div class="help-term">
             <div class="help-term-name">Related Variables</div>
-            <div class="help-term-def"><strong>Upstream</strong> — variables your selection references (e.g. a semantic token pointing to a primitive). <strong>Downstream</strong> — variables and component bindings that reference yours and will be updated to point to the moved variables. This re-wiring is fully automatic.</div>
+            <div class="help-term-def"><strong>Upstream</strong> - variables your selection references (e.g. a semantic token pointing to a primitive). <strong>Downstream</strong> - variables and component bindings that reference yours and will be updated to point to the moved variables. This re-wiring is fully automatic.</div>
           </div>
         </section>
 
@@ -1630,8 +1944,34 @@
         </section>
 
       </div>
-    </div>
+      <div class="help-modal-body hidden" id="about-modal-body">
 
+        <section class="help-section">
+          <h3 class="help-section-title">About</h3>
+          <p class="help-para">Variable Mover moves variables between collections while preserving references and component bindings.</p>
+        </section>
+
+        <section class="help-section">
+          <div class="help-term">
+            <div class="help-term-name">Version</div>
+            <div class="help-term-def">1.0.0</div>
+          </div>
+          <div class="help-term">
+            <div class="help-term-name">Scope</div>
+            <div class="help-term-def">Works on variables in the current Figma file. It does not decide whether a collection is semantically appropriate for the values you move.</div>
+          </div>
+          <div class="help-term">
+            <div class="help-term-name">Network</div>
+            <div class="help-term-def">No external network access is requested by the plugin manifest.</div>
+          </div>
+          <div class="help-term">
+            <div class="help-term-name">History</div>
+            <div class="help-term-def">Undo, redo, and history are available during the current plugin session and clear when the plugin closes.</div>
+          </div>
+        </section>
+
+      </div>
+    </div>
   </div>
 
   <div class="footer">
@@ -1647,11 +1987,15 @@
       </button>
       <button class="icon-btn" id="reset-size-btn" aria-label="Reset window size">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M146,104V64a6,6,0,0,1,12,0V89.51l45.76-45.75a6,6,0,0,1,8.48,8.48L166.48,98H192a6,6,0,0,1,0,12H152A6,6,0,0,1,146,104Zm-42,42H64a6,6,0,0,0,0,12H89.52L43.76,203.76a6,6,0,1,0,8.48,8.48L98,166.48V192a6,6,0,0,0,12,0V152A6,6,0,0,0,104,146Zm62.48,12H192a6,6,0,0,0,0-12H152a6,6,0,0,0-6,6v40a6,6,0,0,0,12,0V166.48l45.76,45.76a6,6,0,0,0,8.48-8.48ZM104,58a6,6,0,0,0-6,6V89.51L52.24,43.76a6,6,0,0,0-8.48,8.48L89.52,98H64a6,6,0,0,0,0,12h40a6,6,0,0,0,6-6V64A6,6,0,0,0,104,58Z"></path></svg>
-        <span class="tooltip tooltip-bottom">Reset window size</span>
+        <span class="tooltip">Reset window size</span>
       </button>
-      <button class="icon-btn" id="btn-help" aria-label="Help &amp; about">
+      <button class="icon-btn" id="btn-help" aria-label="Help">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M140,180a12,12,0,1,1-12-12A12,12,0,0,1,140,180Zm-12-108c-24.26,0-44,17.94-44,40v4a8,8,0,0,0,16,0v-4c0-13.23,12.56-24,28-24s28,10.77,28,24-12.56,24-28,24a8,8,0,0,0-8,8v8a8,8,0,0,0,16,0v-.72C158.18,148.8,176,134.44,176,112,176,89.94,156.26,72,128,72Zm104,56A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>
-        <span class="tooltip tooltip-bottom">Help &amp; about</span>
+        <span class="tooltip">Help</span>
+      </button>
+      <button class="icon-btn" id="btn-about" aria-label="About">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M128,26A102,102,0,1,0,230,128,102.12,102.12,0,0,0,128,26Zm0,192a90,90,0,1,1,90-90A90.1,90.1,0,0,1,128,218Zm-8-74V112a8,8,0,0,1,16,0v32a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180ZM116,80a12,12,0,1,1,12,12A12,12,0,0,1,116,80Z"/></svg>
+        <span class="tooltip">About</span>
       </button>
     </div>
     <div class="footer-right">
@@ -1672,7 +2016,7 @@
         <div class="history-panel" id="history-panel">
           <div class="history-panel-header">
             <span class="history-panel-title">History</span>
-            <span class="history-panel-warning">Clears on close</span>
+            <span class="history-panel-warning">Clears on plugin close</span>
             <button class="icon-btn" id="btn-history-close" aria-label="Close history" style="width:22px;height:22px;">
               <svg width="12" height="12" viewBox="0 0 256 256" fill="currentColor"><path d="M204.24,195.76a6,6,0,1,1-8.48,8.48L128,136.49,60.24,204.24a6,6,0,0,1-8.48-8.48L119.51,128,51.76,60.24a6,6,0,0,1,8.48-8.48L128,119.51l67.76-67.75a6,6,0,0,1,8.48,8.48L136.49,128Z"/></svg>
             </button>
@@ -1709,6 +2053,10 @@
     let searchMatchIdx         = -1;
     let searchDebounce         = null;
     let searchCounts           = { colls: 0, grps: 0, items: 0 };
+    let relatedSearchFilter    = '';
+    let relatedPreviewVariables = null;
+    let relatedMatchElements   = [];
+    let relatedMatchIdx        = -1;
     let _searchTextChanged          = false;  // true only when user types; cleared after first render
     let preShowSelectedCollapsedKeys = null;  // snapshot taken when show-selected turns ON
     let _showSelectedChanged         = false; // true only on the toggle event; cleared after first render
@@ -1732,11 +2080,15 @@
     const btnUndo            = document.getElementById('btn-undo');
     const btnRedo            = document.getElementById('btn-redo');
     const toastEl            = document.getElementById('toast');
+    const relatedSearchInput = document.getElementById('related-search-input');
+    const relatedSearchWrapper = document.getElementById('related-search-wrapper');
+    const relatedSearchCounter = document.getElementById('related-search-counter');
+    const relatedSearchNav = document.getElementById('related-search-nav');
+    const relatedSearchPrevBtn = document.getElementById('related-search-prev-btn');
+    const relatedSearchNextBtn = document.getElementById('related-search-next-btn');
 
-    // Destination select elements
-    const destTrigger  = document.getElementById('dest-trigger');
-    const destValueEl  = document.getElementById('dest-value');
-    const destDropdown = document.getElementById('dest-dropdown');
+    // Destination listbox
+    const destListbox = document.getElementById('dest-listbox');
 
     // ============================================
     // THEME
@@ -1785,82 +2137,172 @@
           else if (cx + hw > window.innerWidth - 4) tip.classList.add('tooltip-right');
         });
       });
-    }
 
-    // ============================================
-    // DESTINATION SELECT (custom)
-    // ============================================
-    let destOpen = false;
+      document.querySelectorAll('.btn-disabled-wrapper').forEach(wrapper => {
+        const positionTooltip = () => {
+          const tip = wrapper.querySelector('.tooltip--fixed');
+          if (!tip) return;
 
-    function openDestDropdown() {
-      if (destTrigger.disabled) return;
-      destDropdown.classList.remove('hidden');
-      destTrigger.classList.add('open');
-      destTrigger.setAttribute('aria-expanded', 'true');
-      destOpen = true;
-    }
+          const rect = wrapper.getBoundingClientRect();
+          const tipRect = tip.getBoundingClientRect();
+          let top = rect.top - tipRect.height - 6;
+          if (top < 4) top = rect.bottom + 6;
 
-    function closeDestDropdown() {
-      destDropdown.classList.add('hidden');
-      destTrigger.classList.remove('open');
-      destTrigger.setAttribute('aria-expanded', 'false');
-      destOpen = false;
-    }
+          let left = rect.left + rect.width / 2;
+          let shift = '-50%';
+          if (left - tipRect.width / 2 < 4) {
+            left = 4;
+            shift = '0%';
+          } else if (left + tipRect.width / 2 > window.innerWidth - 4) {
+            left = window.innerWidth - 4;
+            shift = '-100%';
+          }
 
-    function selectDestination(collectionId, label) {
-      destinationCollectionId = collectionId || null;
-      destValueEl.textContent = label;
-      if (collectionId) {
-        destValueEl.classList.remove('placeholder');
-      } else {
-        destValueEl.classList.add('placeholder');
-      }
-      document.querySelectorAll('#dest-dropdown .dropdown-item').forEach(item => {
-        item.classList.toggle('selected', item.dataset.value === collectionId);
+          tip.style.setProperty('--tooltip-left', left + 'px');
+          tip.style.setProperty('--tooltip-top', top + 'px');
+          tip.style.setProperty('--tooltip-shift', shift);
+        };
+
+        wrapper.addEventListener('mouseenter', positionTooltip);
+        wrapper.addEventListener('focusin', positionTooltip);
       });
-      closeDestDropdown();
+    }
+
+    // ============================================
+    // DESTINATION LISTBOX
+    // ============================================
+    function selectDestination(collectionId) {
+      destinationCollectionId = collectionId || null;
+      document.querySelectorAll('#dest-listbox .dest-listbox-item').forEach(item => {
+        const match = item.dataset.collectionId === collectionId;
+        item.classList.toggle('selected', match);
+        item.setAttribute('aria-selected', match ? 'true' : 'false');
+      });
       previewData = null;
       updateButtonStates();
       renderPreviewPlaceholder();
     }
 
-    destTrigger.addEventListener('click', () => {
-      destOpen ? closeDestDropdown() : openDestDropdown();
-    });
+    function getSourceCollectionIds() {
+      const sourceCollIds = new Set();
+      selectedVariableIds.forEach(varId => {
+        for (const c of collections) {
+          if (c.variables.some(v => v.id === varId)) { sourceCollIds.add(c.id); break; }
+        }
+      });
+      return sourceCollIds;
+    }
 
-    document.addEventListener('click', (e) => {
-      if (destOpen && !destTrigger.contains(e.target) && !destDropdown.contains(e.target)) {
-        closeDestDropdown();
-      }
-    });
+    function collectionModeNames(collection) {
+      return (collection && collection.modes ? collection.modes : []).map(m => m.name);
+    }
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && destOpen) closeDestDropdown();
-    });
+    function selectedSourceModeNames() {
+      const names = new Set();
+      selectedVariableIds.forEach(varId => {
+        for (const c of collections) {
+          if (c.variables.some(v => v.id === varId)) {
+            collectionModeNames(c).forEach(name => names.add(name));
+            break;
+          }
+        }
+      });
+      return Array.from(names);
+    }
 
-    function renderDestinationSelect() {
-      destDropdown.innerHTML = '';
+    function compareModeNames(sourceModes, destModes) {
+      const sourceSet = new Set(sourceModes);
+      const destSet = new Set(destModes);
+      return sourceModes.length === destModes.length
+        && sourceModes.every(name => destSet.has(name))
+        && destModes.every(name => sourceSet.has(name));
+    }
 
-      if (collections.length === 0) {
-        destTrigger.disabled = true;
-        selectDestination('', 'Select destination...');
+    function getModeCompatibility(destinationId = destinationCollectionId) {
+      if (selectedVariableIds.size === 0 || !destinationId) return null;
+      const destColl = collections.find(c => c.id === destinationId);
+      if (!destColl) return null;
+      const sourceModes = selectedSourceModeNames();
+      const destModes = collectionModeNames(destColl);
+      return {
+        hasMismatch: !compareModeNames(sourceModes, destModes),
+        sourceModes,
+        destModes,
+      };
+    }
+
+    function renderModeCompatibility(modeInfo) {
+      const modeBody = document.getElementById('card-mode-body');
+      if (!modeBody) return;
+
+      if (!modeInfo) {
+        modeBody.innerHTML = '<div class="placeholder-hint">Select variables and destination to check modes.</div>';
         return;
       }
 
+      if (modeInfo.hasMismatch) {
+        modeBody.innerHTML = `<div class="preview-warning">
+          <div class="preview-warning-title">Mode mismatch</div>
+          <div class="preview-warning-text">
+            Source modes: ${escapeHtml(modeInfo.sourceModes.join(', ') || 'None')}<br>
+            Destination modes: ${escapeHtml(modeInfo.destModes.join(', ') || 'None')}<br>
+            Values for unmatched modes will not transfer.
+          </div></div>`;
+      } else {
+        modeBody.innerHTML = `<div class="mode-ok">${CHECK_CIRCLE_SVG} Modes match - no data loss expected</div>`;
+      }
+    }
+
+    function renderDestinationList() {
+      if (!destListbox) return;
+      destListbox.innerHTML = '';
+
+      if (collections.length === 0) {
+        destListbox.innerHTML = '<div class="empty-state"><div class="empty-state-desc">No collections available</div></div>';
+        return;
+      }
+
+      const sourceCollIds = getSourceCollectionIds();
+
       collections.forEach(c => {
-        const btn = document.createElement('button');
-        btn.className = 'dropdown-item';
-        btn.dataset.value = c.id;
-        btn.textContent = c.name + ' (' + c.variableCount + ' vars)';
-        btn.addEventListener('click', () => selectDestination(c.id, c.name));
-        destDropdown.appendChild(btn);
+        const isSource = sourceCollIds.has(c.id);
+        const isSelected = c.id === destinationCollectionId;
+        const modeNames = collectionModeNames(c).join(', ');
+        const modeInfo = !isSource && selectedVariableIds.size > 0 ? getModeCompatibility(c.id) : null;
+        const modeStatus = modeInfo
+          ? '<span class="dest-mode-status ' + (modeInfo.hasMismatch ? 'dest-mode-status--warn">Mode mismatch' : 'dest-mode-status--ok">Modes match') + '</span>'
+          : '';
+
+        const item = document.createElement('div');
+        item.className = 'dest-listbox-item'
+          + (isSelected ? ' selected' : '')
+          + (isSource ? ' disabled' : '');
+        item.setAttribute('role', 'option');
+        item.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+        item.dataset.collectionId = c.id;
+
+        item.innerHTML =
+          '<div class="dest-item-name">'
+          + '<span>' + escapeHtml(c.name) + '</span>'
+          + '<span class="dest-item-count">' + c.variableCount + '</span>'
+          + '</div>'
+          + '<div class="dest-item-modes">Modes: ' + escapeHtml(modeNames) + modeStatus + '</div>';
+
+        if (!isSource) {
+          item.addEventListener('click', () => {
+            selectDestination(c.id === destinationCollectionId ? '' : c.id);
+          });
+        }
+
+        destListbox.appendChild(item);
       });
 
-      destTrigger.disabled = false;
-
-      // If previously selected collection no longer exists, reset
-      if (destinationCollectionId && !collections.find(c => c.id === destinationCollectionId)) {
-        selectDestination('', 'Select destination...');
+      // If previously selected collection no longer exists or became a source, reset
+      if (destinationCollectionId) {
+        const still = collections.find(c => c.id === destinationCollectionId);
+        if (!still || sourceCollIds.has(destinationCollectionId)) {
+          selectDestination('');
+        }
       }
     }
 
@@ -1910,7 +2352,7 @@
       const pos     = total > 0 ? (searchMatchIdx + 1) + '\u202F/\u202F' + total : '';
       if (!summary) return '<span>' + pos + '</span>';
       return '<span style="opacity:0.6">' + summary + '</span>'
-           + (pos ? '<span style="margin-left:8px">' + pos + '</span>' : '');
+           + (pos ? ' <span style="margin-left:8px">' + pos + '</span>' : '');
     }
 
     function updateSearchCounter() {
@@ -2027,43 +2469,49 @@
 
       btnPreview.disabled = !hasSelection || !hasDest || destHasSelected;
 
-      // Context-sensitive disabled tooltip for Preview button (wrapper pattern)
+      // Two-condition status indicators
+      const condVars = document.getElementById('cond-variables');
+      const condDest = document.getElementById('cond-destination');
+      if (condVars) condVars.classList.toggle('met', hasSelection);
+      if (condDest) condDest.classList.toggle('met', hasDest && !destHasSelected);
+
+      btnMove.disabled = !previewData;
+
+      // Preview button tooltip
       const previewWrapper = document.getElementById('btn-preview-wrapper');
-      const previewTooltip = document.getElementById('btn-preview-tooltip');
-      if (previewWrapper && previewTooltip) {
+      if (previewWrapper) {
         if (btnPreview.disabled) {
           previewWrapper.classList.add('tooltip-trigger');
-          if (!hasSelection) {
-            previewTooltip.textContent = 'Select variables to preview';
-          } else if (!hasDest) {
-            previewTooltip.textContent = 'Select a destination collection to preview';
-          } else if (destHasSelected) {
-            previewTooltip.textContent = 'Destination already contains selected variables — choose a different collection';
-          }
         } else {
           previewWrapper.classList.remove('tooltip-trigger');
         }
       }
 
-      btnMove.disabled    = !previewData;
-
-      // Context-sensitive disabled tooltip for Move button (wrapper pattern)
+      // Move button tooltip
       const moveWrapper = document.getElementById('btn-move-wrapper');
       const moveTooltip = document.getElementById('btn-move-tooltip');
       if (moveWrapper && moveTooltip) {
         if (btnMove.disabled) {
           moveWrapper.classList.add('tooltip-trigger');
-          moveTooltip.textContent = 'Run Preview ▶ first to enable Move Variables';
+          moveTooltip.textContent = 'Run Preview ▶ first';
         } else {
           moveWrapper.classList.remove('tooltip-trigger');
         }
       }
 
+      // Footer badge
       const countText = selectedVariableIds.size + ' selected';
       if (selectedCountBadge) selectedCountBadge.textContent = countText;
-      if (col1SelectedCount)  col1SelectedCount.textContent  = countText;
 
-      if (btnClear) btnClear.disabled = selectedVariableIds.size === 0;
+      // Selection float: show/hide and update label
+      const selFloat = document.getElementById('selection-float');
+      if (selFloat) {
+        selFloat.classList.toggle('hidden', !hasSelection);
+      }
+      if (col1SelectedCount) {
+        col1SelectedCount.textContent = 'Show selected only (' + selectedVariableIds.size + ')';
+      }
+      if (btnClear) btnClear.disabled = !hasSelection;
     }
 
     // ============================================
@@ -2435,6 +2883,7 @@
       lastShiftClickId = varId;
       previewData = null;
       renderVariableList();
+      renderDestinationList();
       updateButtonStates();
       renderPreviewPlaceholder();
     }
@@ -2445,6 +2894,7 @@
       coll.variables.forEach(v => checked ? selectedVariableIds.add(v.id) : selectedVariableIds.delete(v.id));
       previewData = null;
       renderVariableList();
+      renderDestinationList();
       updateButtonStates();
       renderPreviewPlaceholder();
     }
@@ -2459,6 +2909,7 @@
       });
       previewData = null;
       renderVariableList();
+      renderDestinationList();
       updateButtonStates();
       renderPreviewPlaceholder();
     }
@@ -2468,30 +2919,31 @@
     // ============================================
     function renderPreviewPlaceholder() {
       if (!previewData) {
-        // Reset Move button label if it was left in "Moving..." state
-        if (btnMove) { btnMove.textContent = 'Move Variables'; }
+        if (btnMove) { btnMove.textContent = 'Confirm & Move'; }
+        resetRelatedVariables();
         const summaryBody = document.getElementById('card-summary-body');
         if (summaryBody) summaryBody.innerHTML = `
-          <div class="preview-stat placeholder-stat"><span>Variables to move</span><span>—</span></div>
-          <div class="preview-stat placeholder-stat"><span>Upstream connections</span><span>—</span></div>
-          <div class="preview-stat placeholder-stat"><span>Downstream connections</span><span>—</span></div>
-          <div class="preview-stat placeholder-stat"><span>Component bindings</span><span>—</span></div>`;
-        const modeBody = document.getElementById('card-mode-body');
-        if (modeBody) modeBody.innerHTML = `
-          <div class="placeholder-hint">Mode compatibility check will appear here</div>
-          <div class="placeholder-sub-hint">Tip: the destination collection must have matching modes (e.g. Light/Dark) to avoid losing values.</div>`;
+          <div class="preview-stat placeholder-stat"><span>Variables to move</span><span>-</span></div>
+          <div class="preview-stat placeholder-stat"><span>Upstream connections</span><span>-</span></div>
+          <div class="preview-stat placeholder-stat"><span>Downstream connections</span><span>-</span></div>
+          <div class="preview-stat placeholder-stat"><span>Component bindings</span><span>-</span></div>`;
+        renderModeCompatibility(getModeCompatibility());
         const relatedBody = document.getElementById('card-related-body');
         if (relatedBody) relatedBody.innerHTML = `
-          <div class="placeholder-hint">Variable connections will appear here</div>
-          <div class="placeholder-sub-hint">Upstream = variables your selection references. Downstream = variables that reference yours. Both are auto-rewired after the move.</div>`;
-        const guideEl = document.getElementById('getting-started-guide');
-        if (guideEl) guideEl.style.display = 'flex';
+          <div class="related-variables-box">
+            <div class="related-section-label">Upstream <span class="related-count">-</span></div>
+            <div class="related-hint">Variables your selection references - these feed values into the moved variables.</div>
+            <div class="placeholder-hint">Appears after running Preview ▶</div>
+            <div class="related-section-label related-section-label--gap">Downstream <span class="related-count">-</span></div>
+            <div class="related-hint">Variables that reference yours - these will be auto-rewired to point to the moved variables.</div>
+            <div class="placeholder-hint">Appears after running Preview ▶</div>
+          </div>`;
       }
     }
 
     function requestPreview() {
       if (selectedVariableIds.size === 0 || !destinationCollectionId) return;
-      showProgress('Analyzing connections — this may take a moment for large selections...', null);
+      showProgress('Analyzing connections - this may take a moment for large selections...', null);
       parent.postMessage({
         pluginMessage: {
           type: 'preview-move',
@@ -2501,13 +2953,142 @@
       }, '*');
     }
 
+    function resetRelatedVariables() {
+      relatedPreviewVariables = null;
+      relatedSearchFilter = '';
+      relatedMatchElements = [];
+      relatedMatchIdx = -1;
+      if (relatedSearchInput) relatedSearchInput.value = '';
+      if (relatedSearchWrapper) relatedSearchWrapper.classList.add('hidden');
+      if (relatedSearchCounter) relatedSearchCounter.classList.add('hidden');
+      if (relatedSearchNav) relatedSearchNav.classList.add('hidden');
+      const title = document.getElementById('related-card-title');
+      if (title) title.textContent = 'Related Variables';
+    }
+
+    function setRelatedTitle(filteredCount, totalCount) {
+      const title = document.getElementById('related-card-title');
+      if (!title) return;
+      title.textContent = 'Related Variables';
+    }
+
+    function filterRelatedItems(items) {
+      const filter = relatedSearchFilter.trim().toLowerCase();
+      if (!filter) return items;
+      return items.filter(item => item.name.toLowerCase().includes(filter));
+    }
+
+    function syncRelatedSearchStepper(scroll = false) {
+      if (!relatedSearchFilter || !relatedPreviewVariables) {
+        relatedMatchElements = [];
+        relatedMatchIdx = -1;
+        if (relatedSearchCounter) relatedSearchCounter.classList.add('hidden');
+        if (relatedSearchNav) relatedSearchNav.classList.add('hidden');
+        return;
+      }
+
+      relatedMatchElements = Array.from(document.querySelectorAll('[data-related-search-match] .search-highlight'));
+      const hasMatches = relatedMatchElements.length > 0;
+      if (relatedSearchCounter) {
+        relatedSearchCounter.classList.remove('hidden');
+        relatedSearchCounter.textContent = hasMatches ? (relatedMatchIdx + 1) + '/' + relatedMatchElements.length : '0/0';
+      }
+      if (relatedSearchNav) relatedSearchNav.classList.remove('hidden');
+      if (relatedSearchPrevBtn) relatedSearchPrevBtn.disabled = !hasMatches;
+      if (relatedSearchNextBtn) relatedSearchNextBtn.disabled = !hasMatches;
+
+      relatedMatchElements.forEach(el => el.classList.remove('search-highlight-current'));
+      if (hasMatches) {
+        relatedMatchIdx = Math.max(0, Math.min(relatedMatchIdx, relatedMatchElements.length - 1));
+        const current = relatedMatchElements[relatedMatchIdx];
+        current.classList.add('search-highlight-current');
+        if (scroll) current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        if (relatedSearchCounter) relatedSearchCounter.textContent = (relatedMatchIdx + 1) + '/' + relatedMatchElements.length;
+      } else {
+        relatedMatchIdx = -1;
+      }
+    }
+
+    function relatedSearchNext() {
+      if (relatedMatchElements.length === 0) return;
+      relatedMatchIdx = (relatedMatchIdx + 1) % relatedMatchElements.length;
+      syncRelatedSearchStepper(true);
+    }
+
+    function relatedSearchPrev() {
+      if (relatedMatchElements.length === 0) return;
+      relatedMatchIdx = (relatedMatchIdx - 1 + relatedMatchElements.length) % relatedMatchElements.length;
+      syncRelatedSearchStepper(true);
+    }
+
+    function renderRelatedSection(label, items, totalCount, hint, hasGap) {
+      if (totalCount === 0) return '';
+      const countText = relatedSearchFilter ? items.length + '/' + totalCount : String(totalCount);
+      let html = `<div class="related-section-label${hasGap ? ' related-section-label--gap' : ''}">${label} <span class="related-count">${countText}</span></div>`;
+      html += `<div class="related-hint">${hint}</div>`;
+      items.forEach(v => {
+        const isMatch = relatedSearchFilter && v.name.toLowerCase().includes(relatedSearchFilter);
+        const nameHtml = isMatch ? highlightText(v.name, relatedSearchFilter) : escapeHtml(v.name);
+        html += `<div class="preview-list-item"${isMatch ? ' data-related-search-match="1"' : ''} title="${escapeAttr(v.name)}">${nameHtml}</div>`;
+      });
+      return html;
+    }
+
+    function renderRelatedVariables(data) {
+      const relatedBody = document.getElementById('card-related-body');
+      if (!relatedBody) return;
+
+      const upstream = (data && data.upstream) ? data.upstream : [];
+      const downstream = (data && data.downstream) ? data.downstream : [];
+      const totalCount = upstream.length + downstream.length;
+
+      if (totalCount === 0) {
+        resetRelatedVariables();
+        relatedBody.innerHTML = '<div class="placeholder-hint">No variable connections found</div>';
+        return;
+      }
+
+      relatedPreviewVariables = { upstream, downstream };
+      if (relatedSearchWrapper) relatedSearchWrapper.classList.remove('hidden');
+
+      const filteredUpstream = filterRelatedItems(upstream);
+      const filteredDownstream = filterRelatedItems(downstream);
+      const filteredCount = filteredUpstream.length + filteredDownstream.length;
+      setRelatedTitle(filteredCount, totalCount);
+
+      if (filteredCount === 0) {
+        relatedBody.innerHTML = '<div class="related-variables-box"><div class="placeholder-hint">No related variables match filter.</div></div>';
+        syncRelatedSearchStepper(false);
+        return;
+      }
+
+      let rHtml = '<div class="related-variables-box">';
+      rHtml += renderRelatedSection(
+        'Upstream',
+        filteredUpstream,
+        upstream.length,
+        'Variables your selection references - these feed into the moved variables.',
+        false
+      );
+      rHtml += renderRelatedSection(
+        'Downstream',
+        filteredDownstream,
+        downstream.length,
+        'Variables that reference yours - these will be auto-rewired to point to the moved variables.',
+        upstream.length > 0 && filteredDownstream.length > 0
+      );
+      relatedBody.innerHTML = rHtml + '</div>';
+      if (relatedSearchFilter) {
+        relatedMatchIdx = Math.max(0, relatedMatchIdx);
+      }
+      syncRelatedSearchStepper(false);
+    }
+
     function renderPreview(result) {
       previewData = result;
       updateButtonStates();
 
-      // Hide getting-started guide and any legacy placeholder message
-      const guideEl = document.getElementById('getting-started-guide');
-      if (guideEl) guideEl.style.display = 'none';
+      // Hide any legacy placeholder message
       const msgEl = document.getElementById('preview-placeholder-msg');
       if (msgEl) msgEl.style.display = 'none';
 
@@ -2533,43 +3114,19 @@
       if (modeBody) {
         if (result.modeWarning && result.modeWarning.hasMismatch) {
           modeBody.innerHTML = `<div class="preview-warning">
-            <div class="preview-warning-title">Mode Mismatch</div>
+            <div class="preview-warning-title">Mode mismatch</div>
             <div class="preview-warning-text">
               Source modes: ${escapeHtml(result.modeWarning.sourceModes.join(', '))}<br>
               Destination modes: ${escapeHtml(result.modeWarning.destModes.join(', '))}<br>
-              Values for non-matching modes may be lost.
+              Values for unmatched modes will not transfer.
             </div></div>`;
         } else {
-          modeBody.innerHTML = `<div class="mode-ok">${CHECK_CIRCLE_SVG} Modes are compatible — no data loss expected</div>`;
+          modeBody.innerHTML = `<div class="mode-ok">${CHECK_CIRCLE_SVG} Modes match - no data loss expected</div>`;
         }
       }
 
       // --- Related variables card ---
-      const relatedBody = document.getElementById('card-related-body');
-      if (relatedBody) {
-        const hasUp   = result.relatedVariables && result.relatedVariables.upstream   && result.relatedVariables.upstream.length   > 0;
-        const hasDown = result.relatedVariables && result.relatedVariables.downstream && result.relatedVariables.downstream.length > 0;
-        if (hasUp || hasDown) {
-          let rHtml = '<div class="related-variables-box">';
-          if (hasUp) {
-            rHtml += `<div class="related-section-label">Upstream <span class="related-count">${result.relatedVariables.upstream.length}</span></div>`;
-            rHtml += '<div class="related-hint">Variables your selection references — these feed into the moved variables.</div>';
-            result.relatedVariables.upstream.forEach(v => {
-              rHtml += `<div class="preview-list-item" title="${escapeAttr(v.name)}">${escapeHtml(v.name)}</div>`;
-            });
-          }
-          if (hasDown) {
-            rHtml += `<div class="related-section-label${hasUp ? ' related-section-label--gap' : ''}">Downstream <span class="related-count">${result.relatedVariables.downstream.length}</span></div>`;
-            rHtml += '<div class="related-hint">Variables that reference yours — these will be auto-rewired to point to the moved variables.</div>';
-            result.relatedVariables.downstream.forEach(v => {
-              rHtml += `<div class="preview-list-item" title="${escapeAttr(v.name)}">${escapeHtml(v.name)}</div>`;
-            });
-          }
-          relatedBody.innerHTML = rHtml + '</div>';
-        } else {
-          relatedBody.innerHTML = '<div class="placeholder-hint">No variable connections found</div>';
-        }
-      }
+      renderRelatedVariables(result.relatedVariables || { upstream: [], downstream: [] });
     }
 
     function executeMove() {
@@ -2609,12 +3166,15 @@
       if (modeBody) {
         modeBody.innerHTML = result.success
           ? `<div class="mode-ok">${CHECK_CIRCLE_SVG} Move complete</div>`
-          : '<div class="placeholder-hint">Move encountered errors — see summary</div>';
+          : '<div class="placeholder-hint">Move encountered errors - see summary</div>';
       }
 
       // --- Related card: show moved variable list ---
       const relatedBody = document.getElementById('card-related-body');
       if (relatedBody && result.moved.length > 0) {
+        resetRelatedVariables();
+        const title = document.getElementById('related-card-title');
+        if (title) title.textContent = 'Moved Variables';
         relatedBody.innerHTML = '<div class="related-variables-box">'
           + result.moved.slice(0, 20).map(m => `<div class="preview-list-item"><code style="font-family:var(--font-mono);font-size:10px">${escapeHtml(m.oldName)}</code></div>`).join('')
           + (result.moved.length > 20 ? `<div class="preview-list-item" style="color:var(--text-disabled)">+${result.moved.length - 20} more…</div>` : '')
@@ -2661,6 +3221,8 @@
       // Reset state and reload
       selectedVariableIds.clear();
       previewData = null;
+      if (btnMove) btnMove.textContent = 'Confirm & Move';
+      updateButtonStates();
       showProgress('Refreshing variables...', null);
       parent.postMessage({ pluginMessage: { type: 'load-variables' } }, '*');
     }
@@ -2676,9 +3238,10 @@
         case 'variables-loaded':
           hideProgress();
           collections = msg.collections;
-          renderDestinationSelect();
+          renderDestinationList();
           renderVariableList();
           updateButtonStates();
+          renderPreviewPlaceholder();
           break;
 
         case 'preview-result':
@@ -2783,6 +3346,28 @@
     document.getElementById('search-prev-btn').addEventListener('click', searchPrev);
     document.getElementById('search-next-btn').addEventListener('click', searchNext);
 
+    if (relatedSearchInput) {
+      relatedSearchInput.addEventListener('input', (e) => {
+        relatedSearchFilter = e.target.value.trim().toLowerCase();
+        relatedMatchIdx = 0;
+        if (relatedPreviewVariables) renderRelatedVariables(relatedPreviewVariables);
+      });
+      relatedSearchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          e.stopPropagation();
+          relatedSearchInput.value = '';
+          relatedSearchFilter = '';
+          relatedMatchIdx = -1;
+          if (relatedPreviewVariables) renderRelatedVariables(relatedPreviewVariables);
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          e.shiftKey ? relatedSearchPrev() : relatedSearchNext();
+        }
+      });
+    }
+    if (relatedSearchPrevBtn) relatedSearchPrevBtn.addEventListener('click', relatedSearchPrev);
+    if (relatedSearchNextBtn) relatedSearchNextBtn.addEventListener('click', relatedSearchNext);
+
     // Keyboard accordion toggle (delegation)
     variableListEl.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -2811,6 +3396,7 @@
       document.getElementById('show-selected-cb').checked = false;
       previewData = null;
       renderVariableList();
+      renderDestinationList();
       updateButtonStates();
       renderPreviewPlaceholder();
     });
@@ -2842,84 +3428,318 @@
     });
 
     document.getElementById('reset-size-btn').addEventListener('click', () => {
-      parent.postMessage({ pluginMessage: { type: 'resize', size: { w: 900, h: 600 } } }, '*');
+      ColumnResizeManager.resetColumns();
+      parent.postMessage({ pluginMessage: { type: 'resize', size: { w: 1280, h: 720 } } }, '*');
+      parent.postMessage({ pluginMessage: { type: 'persist-size' } }, '*');
       showToast('Window size reset');
     });
 
     // ============================================
-    // HELP OVERLAY
+    // HELP / ABOUT OVERLAY
     // ============================================
-    const helpOverlay  = document.getElementById('help-overlay');
-    document.getElementById('btn-help').addEventListener('click', () => {
-      helpOverlay.style.display = helpOverlay.style.display === 'none' ? 'flex' : 'none';
+    const infoBackdrop = document.getElementById('info-backdrop');
+    const infoModal    = document.getElementById('info-modal');
+    const infoTitle    = document.getElementById('info-modal-title');
+    const helpBody     = document.getElementById('help-modal-body');
+    const aboutBody    = document.getElementById('about-modal-body');
+    const btnInfoClose = document.getElementById('btn-info-close');
+    let lastDialogTrigger = null;
+
+    function dialogFocusable() {
+      return Array.from(infoModal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+        .filter(el => !el.disabled && el.offsetParent !== null);
+    }
+
+    function openInfoDialog(kind, trigger) {
+      lastDialogTrigger = trigger || document.activeElement;
+      const isAbout = kind === 'about';
+      infoTitle.textContent = isAbout ? 'About' : 'Help';
+      helpBody.classList.toggle('hidden', isAbout);
+      aboutBody.classList.toggle('hidden', !isAbout);
+      infoBackdrop.style.display = 'flex';
+      infoModal.focus();
+    }
+
+    function closeInfoDialog() {
+      infoBackdrop.style.display = 'none';
+      if (lastDialogTrigger && typeof lastDialogTrigger.focus === 'function') {
+        lastDialogTrigger.focus();
+      }
+      lastDialogTrigger = null;
+    }
+
+    document.getElementById('btn-help').addEventListener('click', (e) => openInfoDialog('help', e.currentTarget));
+    document.getElementById('btn-about').addEventListener('click', (e) => openInfoDialog('about', e.currentTarget));
+    btnInfoClose.addEventListener('click', closeInfoDialog);
+    infoBackdrop.addEventListener('click', (e) => {
+      if (!infoModal.contains(e.target)) closeInfoDialog();
     });
-    document.getElementById('btn-help-close').addEventListener('click', () => {
-      helpOverlay.style.display = 'none';
-    });
+    document.addEventListener('keydown', (e) => {
+      if (infoBackdrop.style.display === 'none') return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeInfoDialog();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+
+      const focusable = dialogFocusable();
+      if (focusable.length === 0) {
+        e.preventDefault();
+        infoModal.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }, true);
 
     // ============================================
     // RESIZE HANDLE
     // ============================================
     const corner = document.getElementById('resize-corner');
+    const MIN_RESIZE_WIDTH = 900;
+    const MIN_RESIZE_HEIGHT = 600;
+    const RESIZE_DRAG_THRESHOLD = 2;
     let isResizing = false;
-    let startX, startY, startW, startH;
+    let activeResizePointerId = null;
+    let startX = 0;
+    let startY = 0;
+    let startW = 0;
+    let startH = 0;
+    let hasResizeDrag = false;
+    let queuedResizeFrame = null;
+    let queuedResizeSize = null;
+    let lastResizeSize = null;
+
+    function clampResizeSize(w, h) {
+      return {
+        w: Math.round(Math.max(MIN_RESIZE_WIDTH, w)),
+        h: Math.round(Math.max(MIN_RESIZE_HEIGHT, h)),
+      };
+    }
+
+    function postResizeSize(size) {
+      parent.postMessage({ pluginMessage: { type: 'resize', size } }, '*');
+    }
+
+    function queueResize(size) {
+      lastResizeSize = size;
+      queuedResizeSize = size;
+      if (queuedResizeFrame !== null) return;
+
+      queuedResizeFrame = requestAnimationFrame(() => {
+        queuedResizeFrame = null;
+        if (!queuedResizeSize) return;
+        const nextSize = queuedResizeSize;
+        queuedResizeSize = null;
+        postResizeSize(nextSize);
+      });
+    }
+
+    function endResize(shouldPersist = true) {
+      if (!isResizing) return;
+
+      if (queuedResizeFrame !== null) {
+        cancelAnimationFrame(queuedResizeFrame);
+        queuedResizeFrame = null;
+        queuedResizeSize = null;
+      }
+
+      if (hasResizeDrag && lastResizeSize) {
+        postResizeSize(lastResizeSize);
+        if (shouldPersist) {
+          parent.postMessage({ pluginMessage: { type: 'persist-size' } }, '*');
+        }
+      }
+
+      const pointerIdToRelease = activeResizePointerId;
+      isResizing = false;
+      activeResizePointerId = null;
+      hasResizeDrag = false;
+      lastResizeSize = null;
+
+      if (
+        pointerIdToRelease !== null &&
+        corner.hasPointerCapture &&
+        corner.hasPointerCapture(pointerIdToRelease)
+      ) {
+        try {
+          corner.releasePointerCapture(pointerIdToRelease);
+        } catch (_) {}
+      }
+    }
 
     corner.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
       isResizing = true;
-      startX = e.clientX; startY = e.clientY;
-      startW = document.body.offsetWidth; startH = document.body.offsetHeight;
-      corner.setPointerCapture(e.pointerId);
+      activeResizePointerId = e.pointerId;
+      hasResizeDrag = false;
+      lastResizeSize = null;
+      startX = e.screenX; startY = e.screenY;
+      startW = window.innerWidth; startH = window.innerHeight;
+      try {
+        corner.setPointerCapture(e.pointerId);
+      } catch (_) {}
       e.preventDefault();
+      e.stopPropagation();
     });
 
-    corner.addEventListener('pointermove', (e) => {
-      if (!isResizing) return;
-      const w = Math.round(Math.max(500, startW + (e.clientX - startX)));
-      const h = Math.round(Math.max(400, startH + (e.clientY - startY)));
-      parent.postMessage({ pluginMessage: { type: 'resize', size: { w, h } } }, '*');
-    });
+    function handleResizeMove(e) {
+      if (!isResizing || e.pointerId !== activeResizePointerId) return;
+      if ((e.buttons & 1) !== 1) {
+        endResize(true);
+        return;
+      }
 
-    corner.addEventListener('pointerup', (e) => {
-      isResizing = false;
-      corner.releasePointerCapture(e.pointerId);
+      const dx = e.screenX - startX;
+      const dy = e.screenY - startY;
+      if (!hasResizeDrag && Math.abs(dx) < RESIZE_DRAG_THRESHOLD && Math.abs(dy) < RESIZE_DRAG_THRESHOLD) {
+        return;
+      }
+
+      hasResizeDrag = true;
+      queueResize(clampResizeSize(startW + dx, startH + dy));
+      e.preventDefault();
+      e.stopPropagation();
+    }
+
+    function handleResizeEnd(e) {
+      if (e.pointerId !== activeResizePointerId) return;
+      endResize(true);
+      e.preventDefault();
+      e.stopPropagation();
+    }
+
+    corner.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
     });
+    document.addEventListener('pointermove', handleResizeMove, true);
+    document.addEventListener('pointerup', handleResizeEnd, true);
+    window.addEventListener('pointerup', handleResizeEnd, true);
+    document.addEventListener('mouseup', () => endResize(true), true);
+    window.addEventListener('blur', () => endResize(true));
 
     // ============================================
     // COLUMN RESIZE MANAGER
     // ============================================
     const ColumnResizeManager = (() => {
+      let _layoutEl = null;
+      let _panelIds = [];
+      let _props = [];
+      let _mins = [];
+
+      function toFrUnits() {
+        if (!_layoutEl || _panelIds.length === 0) return;
+        const widths = _panelIds.map(id => document.getElementById(id).offsetWidth);
+        const total = widths.reduce((a, b) => a + b, 0);
+        if (total === 0) return;
+        _props.forEach((prop, i) => {
+          _layoutEl.style.setProperty(prop, (widths[i] / total * _panelIds.length).toFixed(4) + 'fr');
+        });
+      }
+
+      function resetColumns() {
+        if (!_layoutEl) return;
+        _props.forEach(prop => _layoutEl.style.setProperty(prop, '1fr'));
+      }
+
+      function applyPixelWidths(widths) {
+        _props.forEach((prop, i) => {
+          _layoutEl.style.setProperty(prop, Math.max(_mins[i], Math.round(widths[i])) + 'px');
+        });
+      }
+
       function init(layoutId, handles) {
-        const layoutEl = document.getElementById(layoutId);
-        if (!layoutEl) return;
+        _layoutEl = document.getElementById(layoutId);
+        if (!_layoutEl) return;
+        _panelIds = handles.map(h => h.panelId);
+        _props = handles.map(h => h.prop);
+        // Include the last column (preview panel) that isn't associated with a handle
+        const allPanels = Array.from(_layoutEl.children).filter(el =>
+          el.classList.contains('col-resize-handle') === false
+        );
+        _panelIds = allPanels.map(el => el.id).filter(Boolean);
+        _props = _panelIds.map((_, i) => '--col-' + (i + 1));
+        _mins = _panelIds.map(id => {
+          const handleConfig = handles.find(h => h.panelId === id);
+          return handleConfig ? handleConfig.min : 160;
+        });
+
         handles.forEach(({ handleId, panelId, prop, min }) => {
           const handleEl = document.getElementById(handleId);
           if (!handleEl) return;
           handleEl.addEventListener('pointerdown', (e) => {
+            if (e.button !== 0) return;
             e.preventDefault();
-            const startX = e.clientX;
-            const panel  = document.getElementById(panelId);
-            const startW = panel.offsetWidth;
+            e.stopPropagation();
+            const targetIndex = _panelIds.indexOf(panelId);
+            const rightIndex = targetIndex + 1;
+            if (targetIndex < 0 || rightIndex >= _panelIds.length) return;
+            const startX = e.screenX;
+            const startWidths = _panelIds.map(id => document.getElementById(id).offsetWidth);
+            const pointerId = e.pointerId;
+            let isDragging = true;
             handleEl.classList.add('dragging');
-            handleEl.setPointerCapture(e.pointerId);
-            document.body.style.userSelect = 'none';
-            document.body.style.cursor     = 'col-resize';
+            document.body.classList.add('is-column-resizing');
+            applyPixelWidths(startWidths);
             function onMove(ev) {
-              layoutEl.style.setProperty(prop, Math.max(min, startW + (ev.clientX - startX)) + 'px');
+              if (!isDragging || ev.pointerId !== pointerId) return;
+              if ((ev.buttons & 1) !== 1) {
+                onUp(ev);
+                return;
+              }
+              const rawDelta = ev.screenX - startX;
+              const minDelta = _mins[targetIndex] - startWidths[targetIndex];
+              const maxDelta = startWidths[rightIndex] - _mins[rightIndex];
+              const delta = Math.max(minDelta, Math.min(maxDelta, rawDelta));
+              const nextWidths = startWidths.slice();
+              nextWidths[targetIndex] = startWidths[targetIndex] + delta;
+              nextWidths[rightIndex] = startWidths[rightIndex] - delta;
+              applyPixelWidths(nextWidths);
+              ev.preventDefault();
+              ev.stopPropagation();
             }
             function onUp(ev) {
+              if (!isDragging) return;
+              if (ev.pointerId !== undefined && ev.pointerId !== pointerId) return;
+              isDragging = false;
               handleEl.classList.remove('dragging');
-              handleEl.removeEventListener('pointermove', onMove);
-              handleEl.removeEventListener('pointerup', onUp);
-              handleEl.releasePointerCapture(ev.pointerId);
-              document.body.style.userSelect = '';
-              document.body.style.cursor     = '';
+              document.removeEventListener('pointermove', onMove, true);
+              document.removeEventListener('pointerup', onUp, true);
+              document.removeEventListener('pointercancel', onUp, true);
+              window.removeEventListener('pointerup', onUp, true);
+              window.removeEventListener('blur', onWindowBlur, true);
+              document.removeEventListener('mouseup', onMouseUp, true);
+              document.body.classList.remove('is-column-resizing');
+              toFrUnits();
+              if (ev.preventDefault) ev.preventDefault();
+              if (ev.stopPropagation) ev.stopPropagation();
             }
-            handleEl.addEventListener('pointermove', onMove);
-            handleEl.addEventListener('pointerup', onUp);
+            function onMouseUp() {
+              onUp({ pointerId });
+            }
+            function onWindowBlur() {
+              onUp({ pointerId });
+            }
+            document.addEventListener('pointermove', onMove, true);
+            document.addEventListener('pointerup', onUp, true);
+            document.addEventListener('pointercancel', onUp, true);
+            window.addEventListener('pointerup', onUp, true);
+            window.addEventListener('blur', onWindowBlur, true);
+            document.addEventListener('mouseup', onMouseUp, true);
           });
         });
       }
-      return { init };
+      return { init, resetColumns };
     })();
 
     // ============================================
@@ -2974,7 +3794,8 @@
     // ============================================
     initTooltipManager();
     ColumnResizeManager.init('main-layout', [
-      { handleId: 'col-resize-handle', panelId: 'variable-panel', prop: '--col-1', min: 160 }
+      { handleId: 'col-resize-handle-1', panelId: 'variable-panel', prop: '--col-1', min: 160 },
+      { handleId: 'col-resize-handle-2', panelId: 'destination-panel', prop: '--col-2', min: 140 }
     ]);
     showProgress('Loading variables...', null);
     parent.postMessage({ pluginMessage: { type: 'load-variables' } }, '*');

@@ -703,12 +703,52 @@ async function rebindVariable(
 // Message Handler
 // ==============================================
 
-figma.showUI(__html__, { width: 900, height: 600, themeColors: false });
+var currentWindowSize = { w: 1280, h: 720 };
+var windowSizePersistTimer: any = null;
+
+function clampWindowSize(size: any) {
+  var minWidth = 900;
+  var minHeight = 600;
+  var width = typeof size?.w === "number" ? size.w : currentWindowSize.w;
+  var height = typeof size?.h === "number" ? size.h : currentWindowSize.h;
+
+  return {
+    w: Math.max(minWidth, Math.round(width)),
+    h: Math.max(minHeight, Math.round(height)),
+  };
+}
+
+function persistWindowSize() {
+  figma.clientStorage.setAsync("windowSize", currentWindowSize).catch(function () {});
+}
+
+function scheduleWindowSizePersist() {
+  if (windowSizePersistTimer !== null) {
+    clearTimeout(windowSizePersistTimer);
+  }
+
+  windowSizePersistTimer = setTimeout(function () {
+    windowSizePersistTimer = null;
+    persistWindowSize();
+  }, 250);
+}
+
+function persistWindowSizeNow() {
+  if (windowSizePersistTimer !== null) {
+    clearTimeout(windowSizePersistTimer);
+    windowSizePersistTimer = null;
+  }
+
+  persistWindowSize();
+}
+
+figma.showUI(__html__, { width: 1280, height: 720, themeColors: false });
 
 // Restore previous window size
 figma.clientStorage.getAsync("windowSize").then((size) => {
   if (size) {
-    figma.ui.resize(size.w, size.h);
+    currentWindowSize = clampWindowSize(size);
+    figma.ui.resize(currentWindowSize.w, currentWindowSize.h);
   }
 });
 
@@ -747,14 +787,12 @@ figma.ui.onmessage = async function (msg: any) {
         }
         break;
       case "resize":
-        var minWidth = 500;
-        var minHeight = 400;
-        var maxWidth = 1600;
-        var maxHeight = 1200;
-        var width = Math.max(minWidth, Math.min(maxWidth, msg.size.w));
-        var height = Math.max(minHeight, Math.min(maxHeight, msg.size.h));
-        figma.ui.resize(width, height);
-        figma.clientStorage.setAsync("windowSize", { w: width, h: height });
+        currentWindowSize = clampWindowSize(msg.size);
+        figma.ui.resize(currentWindowSize.w, currentWindowSize.h);
+        scheduleWindowSizePersist();
+        break;
+      case "persist-size":
+        persistWindowSizeNow();
         break;
       case "set-theme":
         figma.clientStorage.setAsync("theme", msg.theme);
